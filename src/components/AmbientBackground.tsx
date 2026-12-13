@@ -4,6 +4,7 @@ import type { BackgroundSettings } from "../types";
 interface AmbientBackgroundProps {
   settings: BackgroundSettings;
   forceReducedMotion: boolean;
+  videoEnabled: boolean;
 }
 
 interface Particle {
@@ -14,7 +15,7 @@ interface Particle {
   radius: number;
 }
 
-export function AmbientBackground({ settings, forceReducedMotion }: AmbientBackgroundProps) {
+export function AmbientBackground({ settings, forceReducedMotion, videoEnabled }: AmbientBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -149,5 +150,8 @@ export function AmbientBackground({ settings, forceReducedMotion }: AmbientBackg
     };
   }, [settings]);
 
-  return <canvas aria-hidden="true" className="ambient-canvas" ref={canvasRef} />;
+  return <>
+    {videoEnabled && <video aria-hidden="true" autoPlay className="ambient-video" loop muted playsInline src="/assets/Smoke_filling_the_screen_df726cf4.mp4" />}
+    <canvas aria-hidden="true" className="ambient-canvas" ref={canvasRef} />
+  </>;
 }

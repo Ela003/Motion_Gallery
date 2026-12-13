@@ -50,6 +50,10 @@ interface StudioState {
   setTheme: (theme: "light" | "dark") => void;
   reducedMotion: boolean;
   setReducedMotion: (enabled: boolean) => void;
+  doubleTapThemeEnabled: boolean;
+  setDoubleTapThemeEnabled: (enabled: boolean) => void;
+  videoBackgroundEnabled: boolean;
+  setVideoBackgroundEnabled: (enabled: boolean) => void;
   projects: MotionProject[];
   activeProjectId: string | null;
   selectedElementId: string | null;
@@ -83,6 +87,16 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   setReducedMotion: (reducedMotion) => {
     localStorage.setItem("motion-reduced", String(reducedMotion));
     set({ reducedMotion });
+  },
+  doubleTapThemeEnabled: localStorage.getItem("motion-double-tap-theme") !== "false",
+  setDoubleTapThemeEnabled: (enabled) => {
+    localStorage.setItem("motion-double-tap-theme", String(enabled));
+    set({ doubleTapThemeEnabled: enabled });
+  },
+  videoBackgroundEnabled: localStorage.getItem("motion-video-background") !== "false",
+  setVideoBackgroundEnabled: (enabled) => {
+    localStorage.setItem("motion-video-background", String(enabled));
+    set({ videoBackgroundEnabled: enabled });
   },
   projects: [],
   activeProjectId: null,

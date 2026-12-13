@@ -23,7 +23,11 @@ function SettingsPage() {
   const theme = useStudioStore((state) => state.theme);
   const setTheme = useStudioStore((state) => state.setTheme);
   const reducedMotion = useStudioStore((state) => state.reducedMotion);
+  const doubleTapThemeEnabled = useStudioStore((state) => state.doubleTapThemeEnabled);
+  const setDoubleTapThemeEnabled = useStudioStore((state) => state.setDoubleTapThemeEnabled);
   const setReducedMotion = useStudioStore((state) => state.setReducedMotion);
+  const videoBackgroundEnabled = useStudioStore((state) => state.videoBackgroundEnabled);
+  const setVideoBackgroundEnabled = useStudioStore((state) => state.setVideoBackgroundEnabled);
   const project = useStudioStore((state) => state.projects.find((item) => item.id === state.activeProjectId));
   const updateBackground = useStudioStore((state) => state.updateBackground);
   const background = project?.background;
@@ -37,7 +41,7 @@ function SettingsPage() {
             <button className={`theme-option ${theme === "light" ? "selected" : ""}`} onClick={() => setTheme("light")} type="button"><span className="theme-swatch light-swatch" /><strong>Cloud Dancer</strong><small>Light · Pantone 11-4201</small></button>
             <button className={`theme-option ${theme === "dark" ? "selected" : ""}`} onClick={() => setTheme("dark")} type="button"><span className="theme-swatch dark-swatch" /><strong>Midnight</strong><small>Dark interface</small></button>
           </div>
-          <p className="hint-text">You can also double-click or double-tap anywhere to switch themes.</p>
+          <div className="gesture-setting"><p className="hint-text">Double-click or double-tap anywhere to switch themes.</p><button className="button button-secondary" onClick={() => setDoubleTapThemeEnabled(!doubleTapThemeEnabled)} type="button">{doubleTapThemeEnabled ? "Disable" : "Enable"} double tap</button></div>
         </article>
         <article className="settings-card">
           <div className="settings-card-heading"><div><h2>Accessibility</h2><p>Reduce motion and continuous effects.</p></div></div>
@@ -47,6 +51,7 @@ function SettingsPage() {
           <article className="settings-card">
             <div className="settings-card-heading"><div><h2>Ambient background</h2><p>The background layer persists as you switch sections.</p></div></div>
             <label className="switch-row"><span><strong>Animated backdrop</strong><small>Mesh glow and light particles</small></span><input checked={background.enabled} onChange={(event) => updateBackground({ enabled: event.target.checked })} type="checkbox" /></label>
+            <label className="switch-row"><span><strong>Looping video background</strong><small>Smoke video across the app backdrop</small></span><input checked={videoBackgroundEnabled} onChange={(event) => setVideoBackgroundEnabled(event.target.checked)} type="checkbox" /></label>
             <div className="settings-control-row"><label>Effect<select onChange={(event) => updateBackground({ effect: event.target.value })} value={background.effect}>{["mesh","orbs","aurora","particles","stars","waves","blobs","grid","plasma"].map((item) => <option key={item}>{item}</option>)}</select></label></div>
             <div className="color-row"><label>Primary color<input onChange={(event) => updateBackground({ colorA: event.target.value })} type="color" value={background.colorA} /></label><label>Secondary color<input onChange={(event) => updateBackground({ colorB: event.target.value })} type="color" value={background.colorB} /></label></div>
             <label className="settings-control-row">Opacity<input max="1" min="0" onChange={(event) => updateBackground({ opacity: Number(event.target.value) })} step=".05" type="range" value={background.opacity} /></label>
@@ -66,6 +71,8 @@ function App() {
   const theme = useStudioStore((state) => state.theme);
   const setTheme = useStudioStore((state) => state.setTheme);
   const reducedMotion = useStudioStore((state) => state.reducedMotion);
+  const videoBackgroundEnabled = useStudioStore((state) => state.videoBackgroundEnabled);
+  const doubleTapThemeEnabled = useStudioStore((state) => state.doubleTapThemeEnabled);
   const projects = useStudioStore((state) => state.projects);
   const activeProjectId = useStudioStore((state) => state.activeProjectId);
   const loadProjects = useStudioStore((state) => state.loadProjects);
@@ -119,11 +126,13 @@ function App() {
   }
 
   function handleDoubleClick() {
+    if (!doubleTapThemeEnabled) return;
     if (Date.now() - lastTouchThemeToggle.current < 700) return;
     toggleTheme();
   }
 
   function handleTouchEnd() {
+    if (!doubleTapThemeEnabled) return;
     const current = Date.now();
     if (current - lastTap.current < 320) {
       toggleTheme();
@@ -139,9 +148,9 @@ function App() {
   return (
     <div className="app-frame" onDoubleClick={handleDoubleClick} onTouchEnd={handleTouchEnd}>
       <style>{Object.entries(motionKeyframes).map(([name, keyframes]) => `@keyframes ${name}{${keyframes}}`).join("\n")}</style>
-      <AmbientBackground forceReducedMotion={reducedMotion} settings={ambient} />
+      <AmbientBackground forceReducedMotion={reducedMotion} settings={ambient} videoEnabled={videoBackgroundEnabled} />
       <header className="topbar">
-        <div className="topbar-brand"><span className="brand-symbol">M</span><strong>Motion<span>Design</span></strong></div>
+        <div className="topbar-brand"><span className="brand-symbol brand-image-motion"><img alt="" src="/assets/reference-artwork.png" /></span><strong>Motion<span>Design</span></strong></div>
         <button aria-label="Toggle navigation" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} type="button"><Menu size={19} /></button>
         <div className="topbar-project">
           <span className="project-breadcrumb">Workspace</span><span className="breadcrumb-divider">/</span>

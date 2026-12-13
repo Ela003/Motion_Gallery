@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { useStudioStore } from "../store/useStudioStore";
 
 export function ThreePreview() {
   const host = useRef<HTMLDivElement>(null);
+  const reducedMotion = useStudioStore((state) => state.reducedMotion);
 
   useEffect(() => {
     const container = host.current;
@@ -32,15 +34,15 @@ export function ThreePreview() {
       camera.updateProjectionMatrix();
       renderer.setSize(clientWidth, clientHeight);
     };
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const shouldReduceMotion = reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     const animate = () => {
-      if (!reducedMotion) {
+      if (!shouldReduceMotion) {
         shape.rotation.y += 0.004;
         shape.rotation.x += 0.002;
       }
       renderer.render(scene, camera);
-      if (!reducedMotion) frame = requestAnimationFrame(animate);
+      if (!shouldReduceMotion) frame = requestAnimationFrame(animate);
     };
     window.addEventListener("resize", resize);
     animate();
@@ -52,7 +54,7 @@ export function ThreePreview() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [reducedMotion]);
 
   return <div aria-label="Rotating 3D preview" className="three-preview" ref={host} />;
 }
