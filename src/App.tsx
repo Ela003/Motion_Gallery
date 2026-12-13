@@ -1,0 +1,188 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Menu, Moon, Plus, Search, Sun } from "lucide-react";
+import { motionKeyframes, type MotionPreset } from "./data/motions";
+import { AmbientBackground } from "./components/AmbientBackground";
+import { Dashboard, ProjectsPage } from "./components/HomePages";
+import { MotionLibrary } from "./components/MotionLibrary";
+import { NavLetterLabel, navLetterAnimations, Sidebar } from "./components/Sidebar";
+import { StudioEditor } from "./components/StudioEditor";
+import { useStudioStore } from "./store/useStudioStore";
+import type { ElementKind, SectionId } from "./types";
+
+const sectionTitles: Record<SectionId, string> = {
+  dashboard: "Dashboard", library: "Animation library", text: "Text studio", image: "Image studio",
+  button: "Button studio", background: "Backgrounds", icons: "Icon & SVG studio", shapes: "Shape studio",
+  threeD: "3D motion studio", scroll: "Scroll animation studio", transitions: "Page transitions",
+  timeline: "Timeline editor", projects: "Project manager", settings: "Global settings",
+};
+
+const editorSections: SectionId[] = ["text", "image", "button", "background", "icons", "shapes", "threeD", "scroll", "transitions", "timeline"];
+
+function SettingsPage() {
+  const theme = useStudioStore((state) => state.theme);
+  const setTheme = useStudioStore((state) => state.setTheme);
+  const reducedMotion = useStudioStore((state) => state.reducedMotion);
+  const setReducedMotion = useStudioStore((state) => state.setReducedMotion);
+  const project = useStudioStore((state) => state.projects.find((item) => item.id === state.activeProjectId));
+  const updateBackground = useStudioStore((state) => state.updateBackground);
+  const background = project?.background;
+  return (
+    <section className="settings-page">
+      <header className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1>Global settings</h1><p>Set the look and motion preferences for this browser.</p></div></header>
+      <div className="settings-grid-page">
+        <article className="settings-card">
+          <div className="settings-card-heading"><div><h2>Appearance</h2><p>Cloud Dancer light theme is the default.</p></div></div>
+          <div className="theme-options">
+            <button className={`theme-option ${theme === "light" ? "selected" : ""}`} onClick={() => setTheme("light")} type="button"><span className="theme-swatch light-swatch" /><strong>Cloud Dancer</strong><small>Light · Pantone 11-4201</small></button>
+            <button className={`theme-option ${theme === "dark" ? "selected" : ""}`} onClick={() => setTheme("dark")} type="button"><span className="theme-swatch dark-swatch" /><strong>Midnight</strong><small>Dark interface</small></button>
+          </div>
+          <p className="hint-text">You can also double-click or double-tap anywhere to switch themes.</p>
+        </article>
+        <article className="settings-card">
+          <div className="settings-card-heading"><div><h2>Accessibility</h2><p>Reduce motion and continuous effects.</p></div></div>
+          <label className="switch-row"><span><strong>Reduce motion</strong><small>Honor this preference across the editor.</small></span><input checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} type="checkbox" /></label>
+        </article>
+        {background && (
+          <article className="settings-card">
+            <div className="settings-card-heading"><div><h2>Ambient background</h2><p>The background layer persists as you switch sections.</p></div></div>
+            <label className="switch-row"><span><strong>Animated backdrop</strong><small>Mesh glow and light particles</small></span><input checked={background.enabled} onChange={(event) => updateBackground({ enabled: event.target.checked })} type="checkbox" /></label>
+            <div className="settings-control-row"><label>Effect<select onChange={(event) => updateBackground({ effect: event.target.value })} value={background.effect}>{["mesh","orbs","aurora","particles","stars","waves","blobs","grid","plasma"].map((item) => <option key={item}>{item}</option>)}</select></label></div>
+            <div className="color-row"><label>Primary color<input onChange={(event) => updateBackground({ colorA: event.target.value })} type="color" value={background.colorA} /></label><label>Secondary color<input onChange={(event) => updateBackground({ colorB: event.target.value })} type="color" value={background.colorB} /></label></div>
+            <label className="settings-control-row">Opacity<input max="1" min="0" onChange={(event) => updateBackground({ opacity: Number(event.target.value) })} step=".05" type="range" value={background.opacity} /></label>
+            <label className="settings-control-row">Speed<input max="2" min=".1" onChange={(event) => updateBackground({ speed: Number(event.target.value) })} step=".1" type="range" value={background.speed} /></label>
+            <label className="settings-control-row">Particles<input max="80" min="0" onChange={(event) => updateBackground({ particleCount: Number(event.target.value) })} type="range" value={background.particleCount} /></label>
+          </article>
+        )}
+        <article className="settings-card"><h2>Local data</h2><p>Projects and uploaded artwork are stored in IndexedDB on this device. Theme and accessibility preferences use local storage.</p><button className="button button-secondary" onClick={() => window.alert("Your local project data stays in this browser. Use the project manager to export or delete projects.")} type="button"><Search size={15} />Storage information</button></article>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  const activeSection = useStudioStore((state) => state.activeSection);
+  const setActiveSection = useStudioStore((state) => state.setActiveSection);
+  const theme = useStudioStore((state) => state.theme);
+  const setTheme = useStudioStore((state) => state.setTheme);
+  const reducedMotion = useStudioStore((state) => state.reducedMotion);
+  const projects = useStudioStore((state) => state.projects);
+  const activeProjectId = useStudioStore((state) => state.activeProjectId);
+  const loadProjects = useStudioStore((state) => state.loadProjects);
+  const saveActiveProject = useStudioStore((state) => state.saveActiveProject);
+  const addElement = useStudioStore((state) => state.addElement);
+  const updateElement = useStudioStore((state) => state.updateElement);
+  const selectedElementId = useStudioStore((state) => state.selectedElementId);
+  const setPreset = useStudioStore((state) => state.setPreset);
+  const isLoading = useStudioStore((state) => state.isLoading);
+  const loadError = useStudioStore((state) => state.loadError);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [projectSearch, setProjectSearch] = useState("");
+  const lastTap = useRef(0);
+  const lastTouchThemeToggle = useRef(0);
+
+  useEffect(() => { void loadProjects(); }, [loadProjects]);
+  useEffect(() => {
+    document.body.classList.toggle("theme-dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+  }, [theme]);
+  useEffect(() => {
+    if (!activeProjectId || !projects.length) return;
+    const timer = window.setTimeout(() => { void saveActiveProject(); }, 600);
+    return () => window.clearTimeout(timer);
+  }, [projects, activeProjectId, saveActiveProject]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("force-reduced-motion", reducedMotion);
+  }, [reducedMotion]);
+
+  const activeProject = projects.find((project) => project.id === activeProjectId);
+  const ambient = activeProject?.background ?? {
+    effect: "mesh", colorA: "#9b8cff", colorB: "#6bd5e7",
+    opacity: 0.48, speed: 0.7, particleCount: 34, enabled: true,
+  };
+  const filteredProjects = useMemo(() => projects.filter((project) => project.name.toLowerCase().includes(projectSearch.toLowerCase())), [projects, projectSearch]);
+
+  function applyPreset(preset: MotionPreset) {
+    setPreset(preset);
+    const kind: ElementKind = preset.kind === "image" ? "image" : preset.kind === "button" ? "button" : preset.kind === "icon" ? "icon" : "text";
+    const currentProject = useStudioStore.getState().projects.find((item) => item.id === useStudioStore.getState().activeProjectId);
+    if (!selectedElementId || !currentProject?.elements.some((element) => element.id === selectedElementId)) addElement(kind);
+    const nextSelected = useStudioStore.getState().selectedElementId;
+    if (nextSelected) updateElement(nextSelected, { effect: preset.keyframe });
+    const section: SectionId = preset.kind === "image" ? "image" : preset.kind === "button" ? "button" : preset.kind === "icon" ? "icons" : "text";
+    setActiveSection(section);
+  }
+
+  function toggleTheme() {
+    setTheme(theme === "dark" ? "light" : "dark");
+  }
+
+  function handleDoubleClick() {
+    if (Date.now() - lastTouchThemeToggle.current < 700) return;
+    toggleTheme();
+  }
+
+  function handleTouchEnd() {
+    const current = Date.now();
+    if (current - lastTap.current < 320) {
+      toggleTheme();
+      lastTouchThemeToggle.current = current;
+      lastTap.current = 0;
+    } else {
+      lastTap.current = current;
+    }
+  }
+
+  if (isLoading) return <div className="app-loading"><div className="loading-mark">M</div><span>Opening your studio…</span></div>;
+
+  return (
+    <div className="app-frame" onDoubleClick={handleDoubleClick} onTouchEnd={handleTouchEnd}>
+      <style>{Object.entries(motionKeyframes).map(([name, keyframes]) => `@keyframes ${name}{${keyframes}}`).join("\n")}</style>
+      <AmbientBackground forceReducedMotion={reducedMotion} settings={ambient} />
+      <header className="topbar">
+        <div className="topbar-brand"><span className="brand-symbol">M</span><strong>Motion<span>Design</span></strong></div>
+        <button aria-label="Toggle navigation" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} type="button"><Menu size={19} /></button>
+        <div className="topbar-project">
+          <span className="project-breadcrumb">Workspace</span><span className="breadcrumb-divider">/</span>
+          <select aria-label="Active project" onChange={(event) => useStudioStore.getState().openProject(event.target.value)} value={activeProjectId ?? ""}>
+            {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+          </select>
+          <button aria-label="Create new project" className="small-icon-button" onClick={() => { void useStudioStore.getState().createProject(); setActiveSection("text"); }} type="button"><Plus size={16} /></button>
+        </div>
+        <div className="topbar-actions">
+          <label className="topbar-search"><Search size={16} /><input aria-label="Search projects" onChange={(event) => setProjectSearch(event.target.value)} placeholder="Search projects" value={projectSearch} /><span>⌘ K</span></label>
+          <button aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="theme-toggle" onClick={toggleTheme} type="button">{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
+          <button className="avatar-button" onClick={() => setActiveSection("settings")} type="button">E</button>
+        </div>
+      </header>
+      {projectSearch && <div className="project-search-results">{filteredProjects.length ? filteredProjects.map((project) => <button key={project.id} onClick={() => { useStudioStore.getState().openProject(project.id); setProjectSearch(""); }} type="button">{project.name}<small>{new Date(project.updatedAt).toLocaleDateString()}</small></button>) : <span>No matching projects</span>}</div>}
+
+      <Sidebar active={activeSection} setActive={setActiveSection} collapsed={sidebarCollapsed} toggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)} />
+      {mobileMenuOpen && <div className="mobile-menu-overlay" onClick={() => setMobileMenuOpen(false)}><div className="mobile-menu-content" onClick={(event) => event.stopPropagation()}><Sidebar active={activeSection} setActive={(section) => { setActiveSection(section); setMobileMenuOpen(false); }} collapsed={false} toggleCollapsed={() => setMobileMenuOpen(false)} /></div></div>}
+
+      <main className={`main-content ${sidebarCollapsed ? "main-content-wide" : ""}`}>
+        <div className="content-topline"><span>{sectionTitles[activeSection]}</span><div><span className="save-status"><i />Autosaved</span><span className="cloud-note">Saved on this device</span></div></div>
+        {loadError && <div className="error-banner" role="alert">{loadError}<button onClick={() => useStudioStore.setState({ loadError: null })} type="button">Dismiss</button></div>}
+        <AnimatePresence mode="wait">
+          <motion.div className="page-content" key={activeSection} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
+            {activeSection === "dashboard" && <Dashboard setSection={setActiveSection} />}
+            {activeSection === "library" && <MotionLibrary onUsePreset={applyPreset} />}
+            {activeSection === "projects" && <ProjectsPage setSection={setActiveSection} />}
+            {activeSection === "settings" && <SettingsPage />}
+            {editorSections.includes(activeSection) && <StudioEditor section={activeSection} />}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+      <nav aria-label="Quick navigation" className="mobile-bottom-nav">
+        {(["dashboard", "library", "text", "projects", "settings"] as SectionId[]).map((section) => (
+          <button aria-current={activeSection === section ? "page" : undefined} aria-label={sectionTitles[section]} className={`nav-letter-effect ${activeSection === section ? "mobile-nav-active" : ""}`} data-letter-animation={navLetterAnimations[section]} key={section} onClick={() => setActiveSection(section)} type="button">
+            <span aria-hidden="true">{section === "dashboard" ? "⌂" : section === "library" ? "✦" : section === "text" ? "T" : section === "projects" ? "▤" : "⚙"}</span><small><NavLetterLabel label={sectionTitles[section].replace("Animation ", "")} /></small>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+export default App;

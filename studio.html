@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0eee9">
+  <title>Motion Studio</title>
+  <style>
+    :root {
+      --bg:#f0eee9; --surface:#faf9f6; --surface-2:#e6e2d7; --text:#17191d;
+      --muted:#686d74; --line:#d4d0c5; --brand:#327da8; --accent:#8068ce;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:.25s}
+    body.dark{--bg:#090d18;--surface:#111827;--surface-2:#172033;--text:#f7f9ff;--muted:#a7b1c5;--line:#293651;--brand:#71d7ff;--accent:#9d82ff}
+    button,input,textarea,select{font:inherit;color:var(--text);border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 24%,transparent);outline-offset:2px}
+    .nav{height:68px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850}
+    .brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--accent));color:#09101c}
+    .nav-actions{display:flex;gap:8px}
+    .nav-actions button,.nav-actions a{min-height:38px;padding:8px 12px;text-decoration:none;display:grid;place-items:center}
+    main{max-width:1240px;margin:auto;padding:24px 20px 50px}
+    .title{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:16px}
+    .title h1{margin:0;font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px}
+    .title p{margin:4px 0 0;color:var(--muted)}
+    .studio{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:620px;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 20px 60px rgba(83,78,66,.12)}
+    body.dark .studio{box-shadow:0 20px 60px rgba(0,0,0,.28)}
+    .settings{padding:18px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--surface) 78%,var(--surface-2))}
+    .section{margin-bottom:18px}
+    .section h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted)}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px}
+    .tab{min-height:38px;border:0;background:transparent;color:var(--muted)}
+    .tab.active{background:var(--surface-2);color:var(--text)}
+    .field-label{display:block;margin:8px 0 5px;color:var(--muted);font-size:12px}
+    textarea,input[type=text],input[type=number],input[type=search],select{width:100%;min-height:40px;padding:8px 10px}
+    textarea{min-height:86px;resize:vertical}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    input[type=color]{width:100%;height:40px;padding:4px}
+    .upload{position:relative;min-height:104px;display:grid;place-items:center;overflow:hidden;border:1px dashed color-mix(in srgb,var(--muted) 70%,var(--line));border-radius:11px;color:var(--muted);text-align:center}
+    .upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+    .upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#090d18}
+    .effects{max-height:190px;display:grid;gap:5px;overflow:auto}
+    .effect{width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;padding:7px 9px;text-align:left;color:var(--muted)}
+    .effect small{color:var(--brand)}
+    .effect.active{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface));color:var(--text)}
+    .preview-column{min-width:0;display:grid;grid-template-rows:auto 1fr auto}
+    .preview-toolbar{min-height:64px;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+    .preview-toolbar strong{display:block}.preview-toolbar small{color:var(--muted)}
+    .preview-toolbar button{min-height:38px;padding:7px 11px}
+    .preview-area{min-height:430px;display:grid;place-items:center;padding:26px;overflow:hidden;background:linear-gradient(45deg,rgba(128,128,128,.04) 25%,transparent 25%,transparent 75%,rgba(128,128,128,.04) 75%),var(--bg);background-size:28px 28px}
+    .stage{width:min(720px,100%);aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#20294a;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+    .content{max-width:88%;max-height:82%;text-align:center;overflow-wrap:anywhere;font-weight:850;line-height:1.05;transform-origin:center}
+    .content img{display:block;max-width:620px;max-height:330px;width:auto;height:auto;object-fit:contain}
+    .content.animated{animation-name:var(--motion);animation-duration:var(--duration);animation-iteration-count:var(--iterations);animation-direction:var(--direction);animation-timing-function:ease-in-out;animation-fill-mode:both}
+    .download{min-height:68px;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+    .primary{border:0;background:linear-gradient(135deg,var(--brand),var(--accent));color:#fff;font-weight:800}
+    .secondary:hover{border-color:var(--brand)}
+    .toast{position:fixed;bottom:18px;left:50%;z-index:50;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 12px 30px rgba(0,0,0,.16);transition:.18s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @keyframes fade-in{from{opacity:0}to{opacity:1}}@keyframes fade-out{from{opacity:1}to{opacity:0}}
+    @keyframes slide-left{from{opacity:0;transform:translateX(180px)}to{opacity:1;transform:translateX(0)}}@keyframes slide-right{from{opacity:0;transform:translateX(-180px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes slide-up{from{opacity:0;transform:translateY(100px)}to{opacity:1;transform:translateY(0)}}@keyframes slide-down{from{opacity:0;transform:translateY(-100px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes zoom-in{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}@keyframes zoom-out{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
+    @keyframes bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-55px)}65%{transform:translateY(-18px)}}@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes spin-3d{from{transform:perspective(500px) rotateY(0)}to{transform:perspective(500px) rotateY(360deg)}}
+    @keyframes flip{from{transform:perspective(500px) rotateY(90deg);opacity:0}to{transform:perspective(500px) rotateY(0);opacity:1}}@keyframes swing{20%{transform:rotate(12deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+    @keyframes float{0%,100%{transform:translateY(8px)}50%{transform:translateY(-18px)}}@keyframes blur-in{from{opacity:0;filter:blur(16px)}to{opacity:1;filter:blur(0)}}
+    @keyframes glitch{0%,100%{transform:translate(0)}20%{transform:translate(-5px,2px);filter:hue-rotate(140deg)}40%{transform:translate(5px,-2px);filter:hue-rotate(260deg)}}@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+    @keyframes circle{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+    @keyframes elastic{0%{transform:scale(.2);opacity:0}55%{transform:scale(1.18);opacity:1}75%{transform:scale(.92)}100%{transform:scale(1)}}@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+    @keyframes drift{0%{transform:translate(-35px,12px)}50%{transform:translate(35px,-12px)}100%{transform:translate(-35px,12px)}}@keyframes tilt{0%,100%{transform:perspective(600px) rotateY(-12deg) rotateX(8deg)}50%{transform:perspective(600px) rotateY(12deg) rotateX(-8deg)}}
+    @keyframes morph{0%,100%{border-radius:12px;transform:rotate(0)}50%{border-radius:50%;transform:rotate(90deg)}}@keyframes gradient{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+    @keyframes stretch{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.5)}}@keyframes assembly{0%{transform:scale(.15) rotate(90deg);opacity:0;filter:blur(10px)}100%{transform:scale(1) rotate(0);opacity:1;filter:blur(0)}}
+    @keyframes ripple{0%{box-shadow:0 0 0 0 rgba(113,215,255,.7)}100%{box-shadow:0 0 0 38px rgba(113,215,255,0)}}@keyframes neon{0%,100%{filter:drop-shadow(0 0 2px var(--brand))}50%{filter:drop-shadow(0 0 18px var(--accent))}}
+    @media(max-width:760px){.nav{padding:0 10px}.nav-actions a{display:none!important}main{padding:14px 10px 40px}.title{align-items:flex-start}.title p{display:none}.studio{grid-template-columns:1fr}.settings{border-right:0;border-bottom:1px solid var(--line)}.effects{max-height:220px}.preview-area{min-height:320px;padding:14px}}
+    @media(max-width:460px){.title h1{font-size:29px}.two{grid-template-columns:1fr}.preview-toolbar{align-items:flex-start}.download{flex-wrap:wrap}.download button{flex:1}}
+    @media(prefers-reduced-motion:reduce){.content.animated{animation-duration:1ms!important;animation-iteration-count:1!important}}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="brand-mark">M</span><span>Motion Studio</span></div>
+    <div class="nav-actions"><a class="secondary" href="motion_animation_gallery.html">← Library</a><button id="themeButton" type="button">Dark mode</button></div>
+  </nav>
+  <main>
+    <header class="title"><div><h1>Create motion</h1><p>Text, images, and one complete export workflow.</p></div></header>
+    <section class="studio">
+      <aside class="settings">
+        <section class="section">
+          <h2>Source</h2>
+          <div class="tabs"><button class="tab active" data-source="text" type="button">Text</button><button class="tab" data-source="image" type="button">Image</button></div>
+          <div id="textPanel"><label class="field-label" for="textInput">Text</label><textarea id="textInput" maxlength="160">Make it move</textarea></div>
+          <div id="imagePanel" hidden><label class="field-label" for="imageInput">Upload image</label><div class="upload"><span id="uploadHint">Choose JPG, PNG, GIF, or SVG</span><img id="uploadPreview" alt="" hidden><input id="imageInput" type="file" accept="image/*"></div></div>
+        </section>
+        <section class="section">
+          <h2>Appearance</h2>
+          <div class="two"><div><label class="field-label" for="fontSize">Size</label><input id="fontSize" type="number" min="12" max="180" value="72"></div><div><label class="field-label" for="duration">Duration</label><input id="duration" type="number" min=".2" max="20" step=".1" value="2"></div></div>
+          <div class="two"><div><label class="field-label" for="textColor">Text</label><input id="textColor" type="color" value="#f7f9ff"></div><div><label class="field-label" for="stageColor">Stage</label><input id="stageColor" type="color" value="#20294a"></div></div>
+          <div class="two"><div><label class="field-label" for="loopMode">Loop</label><select id="loopMode"><option value="infinite">Infinite</option><option value="1">Once</option><option value="2">Twice</option></select></div><div><label class="field-label" for="direction">Direction</label><select id="direction"><option value="normal">Normal</option><option value="alternate">Alternate</option><option value="reverse">Reverse</option></select></div></div>
+        </section>
+        <section class="section"><h2>Motion effect</h2><input id="effectSearch" type="search" placeholder="Search motion" style="margin-bottom:8px"><div class="effects" id="effects"></div></section>
+      </aside>
+      <div class="preview-column">
+        <header class="preview-toolbar"><div><strong id="effectName">Fade In</strong><small>Live preview</small></div><button class="secondary" id="replay" type="button">Replay</button></header>
+        <div class="preview-area"><div class="stage" id="stage"><div class="content animated" id="content">Make it move</div></div></div>
+        <footer class="download"><button class="secondary" id="copyCss" type="button">Copy CSS</button><button class="secondary" id="downloadSvg" type="button">Download SVG</button><button class="primary" id="downloadHtml" type="button">Download HTML</button></footer>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    (()=>{"use strict";
+      const effects=[["Fade In","fade-in"],["Fade Out","fade-out"],["Slide Left","slide-left"],["Slide Right","slide-right"],["Slide Up","slide-up"],["Slide Down","slide-down"],["Zoom In","zoom-in"],["Zoom Out","zoom-out"],["Bounce","bounce"],["Shake","shake"],["Pulse","pulse"],["Spin","spin"],["Spin 3D","spin-3d"],["Flip","flip"],["Swing","swing"],["Float","float"],["Blur In","blur-in"],["Glitch","glitch"],["Reveal","reveal"],["Circle Reveal","circle"],["Wobble","wobble"],["Elastic","elastic"],["Heartbeat","heartbeat"],["Drift","drift"],["3D Tilt","tilt"],["Morph","morph"],["Gradient Flow","gradient"],["Stretch","stretch"],["Assemble","assembly"],["Ripple","ripple"],["Neon Glow","neon"]];
+      const params=new URLSearchParams(location.search), state={source:"text",effect:params.get("effect")||"fade-in",name:params.get("name")||"Fade In",imageUrl:""};
+      const $=id=>document.getElementById(id), content=$("content");
+      function toast(text){$("toast").textContent=text;$("toast").classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").classList.remove("show"),1800)}
+      function escapeHtml(v){return v.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+      function renderEffects(){const q=$("effectSearch").value.trim().toLowerCase();$("effects").innerHTML="";effects.filter(([n])=>n.toLowerCase().includes(q)).forEach(([name,key])=>{const b=document.createElement("button");b.type="button";b.className="effect"+(key===state.effect?" active":"");b.innerHTML=`<span>${name}</span><small>${key}</small>`;b.onclick=()=>{state.effect=key;state.name=name;$("effectName").textContent=name;renderEffects();update()};$("effects").append(b)})}
+      function duration(){const n=Number($("duration").value);return Number.isFinite(n)&&n>=.2?n:2}
+      function cssAnimation(){return `animation:${state.effect} ${duration()}s ease-in-out ${$("loopMode").value} ${$("direction").value} both;`}
+      function replay(){content.classList.remove("animated");void content.offsetWidth;content.classList.add("animated")}
+      function update(){$("stage").style.background=$("stageColor").value;content.style.setProperty("--motion",state.effect);content.style.setProperty("--duration",`${duration()}s`);content.style.setProperty("--iterations",$("loopMode").value);content.style.setProperty("--direction",$("direction").value);if(state.source==="text"){content.innerHTML=escapeHtml($("textInput").value||"Make it move").replace(/\n/g,"<br>");content.style.fontSize=`${Math.max(12,Math.min(180,Number($("fontSize").value)||72))}px`;content.style.color=$("textColor").value}else if(state.imageUrl){content.innerHTML="";const img=document.createElement("img");img.src=state.imageUrl;img.alt="Uploaded motion artwork";content.append(img)}else{content.textContent="Upload an image";content.style.fontSize="32px";content.style.color=$("textColor").value}replay()}
+      function downloadFile(name,body,type){const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+      function keyframes(){for(const sheet of document.styleSheets){let rules;try{rules=sheet.cssRules}catch{continue}for(const r of rules)if(r instanceof CSSKeyframesRule&&r.name===state.effect)return r.cssText}return ""}
+      async function copyCss(){const css=`.motion-element{\n  ${cssAnimation()}\n  transform-origin:center;\n}\n\n${keyframes()}`;try{await navigator.clipboard.writeText(css);toast("CSS copied")}catch{const a=document.createElement("textarea");a.value=css;document.body.append(a);a.select();document.execCommand("copy");a.remove();toast("CSS copied")}}
+      function downloadSvg(){if(state.source==="image"&&!state.imageUrl)return toast("Upload an image first");const body=state.source==="text"?($("textInput").value||"Make it move").split(/\n/).slice(0,8).map((line,i)=>`<text x="800" y="${300+i*Math.max(30,Number($("fontSize").value)||72)}" text-anchor="middle" fill="${escapeHtml($("textColor").value)}" font-size="${Math.max(12,Math.min(180,Number($("fontSize").value)||72))}" font-family="Arial,sans-serif" font-weight="800">${escapeHtml(line)}</text>`).join(""):`<image href="${state.imageUrl}" x="300" y="100" width="1000" height="700" preserveAspectRatio="xMidYMid contain"/>`;downloadFile(`motion-${state.effect}-${state.source}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><rect width="1600" height="900" rx="36" fill="${$("stageColor").value}"/><g class="motion-element">${body}</g><style>${keyframes()}.motion-element{transform-box:fill-box;transform-origin:center;${cssAnimation()}}</style></svg>`,"image/svg+xml");toast("SVG downloaded")}
+      function downloadHtml(){if(state.source==="image"&&!state.imageUrl)return toast("Upload an image first");const body=state.source==="text"?`<div class="motion-element" style="color:${$("textColor").value};font-size:${Math.max(12,Math.min(180,Number($("fontSize").value)||72))}px">${escapeHtml($("textInput").value||"Make it move").replace(/\n/g,"<br>")}</div>`:`<img class="motion-element" src="${state.imageUrl}" alt="Animated artwork">`;downloadFile(`motion-${state.effect}-${state.source}.html`,`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;overflow:hidden;background:${$("stageColor").value};font:800 72px/1.05 Arial,sans-serif}.motion-element{max-width:86vw;max-height:82vh;text-align:center;transform-origin:center;${cssAnimation()}}img.motion-element{width:auto;height:auto}${keyframes()}</style></head><body>${body}</body></html>`,"text/html");toast("HTML downloaded")}
+      document.querySelectorAll("[data-source]").forEach(tab=>tab.onclick=()=>{document.querySelectorAll("[data-source]").forEach(t=>{t.classList.toggle("active",t===tab);t.setAttribute("aria-selected",String(t===tab))});state.source=tab.dataset.source;$("textPanel").hidden=state.source!=="text";$("imagePanel").hidden=state.source!=="image";update()});
+      $("imageInput").onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/"))return toast("Please select an image");if(file.size>8*1024*1024){e.target.value="";return toast("Choose an image smaller than 8 MB")}const r=new FileReader;r.onload=()=>{state.imageUrl=String(r.result);$("uploadPreview").src=state.imageUrl;$("uploadPreview").hidden=false;$("uploadHint").hidden=true;update()};r.readAsDataURL(file)};
+      ["textInput","textColor","stageColor","fontSize","duration","loopMode","direction"].forEach(id=>$(id).addEventListener("input",update));
+      $("effectSearch").oninput=renderEffects;$("replay").onclick=replay;$("copyCss").onclick=copyCss;$("downloadSvg").onclick=downloadSvg;$("downloadHtml").onclick=downloadHtml;
+      const saved=localStorage.getItem("motion-theme");if(saved==="dark"){document.body.classList.add("dark");$("themeButton").textContent="Light mode"}
+      function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem("motion-theme",document.body.classList.contains("dark")?"dark":"light");$("themeButton").textContent=document.body.classList.contains("dark")?"Light mode":"Dark mode"}$("themeButton").onclick=toggleTheme;
+      document.ondblclick=toggleTheme;let lastTap=0;document.addEventListener("touchend",()=>{const now=Date.now();if(now-lastTap<320){toggleTheme();lastTap=0}else lastTap=now},{passive:true});
+      $("effectName").textContent=state.name;renderEffects();update();
+    })();
+  </script>
+</body>
+</html>

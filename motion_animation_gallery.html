@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Motion Design Studio</title>
+  <style>
+    :root {
+      --bg: #f0eee9;
+      --surface: #faf9f6;
+      --surface-2: #e7e3da;
+      --surface-3: #ddd9cf;
+      --text: #17191d;
+      --muted: #686d74;
+      --line: #d4d0c5;
+      --brand: #71d7ff;
+      --brand-2: #9d82ff;
+      --success: #73dba6;
+      --shadow: 0 20px 60px rgba(83, 78, 66, .12);
+    }
+    body.dark {
+      --bg: #090d18;
+      --surface: #111827;
+      --surface-2: #172033;
+      --surface-3: #202c45;
+      --text: #f7f9ff;
+      --muted: #a7b1c5;
+      --line: #293651;
+      --shadow: 0 20px 60px rgba(0, 0, 0, .28);
+    }
+    body:not(.dark) .motion-card {
+      background: rgba(250, 249, 246, .96);
+      box-shadow: 0 8px 25px rgba(83, 78, 66, .08);
+    }
+    body:not(.dark) .category-title span {
+      background: var(--surface);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at 85% 5%, rgba(157, 130, 255, .12), transparent 24rem),
+        radial-gradient(circle at 10% 28%, rgba(113, 215, 255, .08), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, input, select, textarea {
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0d1423;
+    }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(113, 215, 255, .22);
+      outline-offset: 2px;
+    }
+    [hidden] { display: none !important; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(41, 54, 81, .8);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .nav-inner {
+      max-width: 1240px;
+      height: 68px;
+      margin: auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 850;
+      letter-spacing: -.3px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #09101c;
+      box-shadow: 0 8px 25px rgba(113, 215, 255, .14);
+    }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-links a {
+      padding: 8px 11px;
+      border-radius: 9px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface); }
+
+    main {
+      max-width: 1240px;
+      margin: auto;
+      padding: 0 20px 70px;
+    }
+    .hero {
+      min-height: 330px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      align-items: center;
+      gap: 30px;
+      padding: 44px 0 30px;
+    }
+    .hero h1 {
+      max-width: 720px;
+      margin: 0 0 12px;
+      font-size: clamp(38px, 7vw, 74px);
+      line-height: .98;
+      letter-spacing: -3.5px;
+    }
+    .hero h1 span {
+      background: linear-gradient(100deg, var(--brand), var(--brand-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      max-width: 610px;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 19px);
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .primary, .secondary {
+      min-height: 44px;
+      padding: 9px 15px;
+      font-weight: 800;
+    }
+    .primary {
+      border: 0;
+      background: linear-gradient(135deg, var(--brand), #9bbcff);
+      color: #09101c;
+    }
+    .secondary:hover { border-color: var(--brand); }
+    .hero-demo {
+      height: 230px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background:
+        linear-gradient(135deg, rgba(113, 215, 255, .12), rgba(157, 130, 255, .12)),
+        var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .hero-demo span {
+      min-width: 160px;
+      min-height: 76px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff, #bcdfff);
+      color: #101728;
+      font-size: 23px;
+      font-weight: 900;
+      box-shadow: 0 22px 45px rgba(73, 154, 212, .25);
+      animation: heroFloat 3s ease-in-out infinite;
+    }
+    .hero-demo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 34%;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 26px 0 16px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(25px, 4vw, 38px);
+      letter-spacing: -1.2px;
+    }
+    .section-head p { margin: 4px 0 0; color: var(--muted); }
+    .library-tools {
+      display: flex;
+      gap: 8px;
+    }
+    .library-tools input, .library-tools select {
+      height: 42px;
+      min-width: 180px;
+      padding: 8px 11px;
+    }
+    .library-tools input { width: 220px; }
+
+    .category { scroll-margin-top: 90px; }
+    .category-title {
+      margin: 32px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+    }
+    .category-title span {
+      color: var(--brand);
+      font-size: 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+    .motion-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .motion-card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: rgba(17, 24, 39, .86);
+      overflow: hidden;
+    }
+    .motion-card:hover { border-color: #4a5d80; }
+    .motion-stage {
+      height: 118px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(113, 215, 255, .10), transparent 12rem),
+        #0d1423;
+    }
+    .motion-object {
+      min-width: 82px;
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3f86bd, #7d61cf);
+      color: white;
+      font-weight: 850;
+      letter-spacing: -.4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .24);
+      transform-origin: center;
+      animation: var(--motion) 1.25s ease-in-out infinite alternate;
+    }
+    .motion-object.image-object {
+      width: 82px;
+      min-width: 82px;
+      height: 64px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f3a45d, #e65a89 52%, #6e53cf);
+      font-size: 25px;
+    }
+    .motion-object.icon-object {
+      width: 54px;
+      min-width: 54px;
+      height: 54px;
+      min-height: 54px;
+      border-radius: 50%;
+      font-size: 24px;
+    }
+    .motion-object.card-object {
+      width: 118px;
+      height: 68px;
+      background: linear-gradient(135deg, #31547e, #202d4a);
+    }
+    .card-meta {
+      min-height: 68px;
+      padding: 10px 10px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-meta strong { font-size: 13px; }
+    .card-meta span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .card-meta button {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+    }
+
+    .studio {
+      scroll-margin-top: 82px;
+      margin-top: 58px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(17, 24, 39, .94);
+      box-shadow: var(--shadow);
+    }
+    .studio-header {
+      min-height: 82px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .studio-header h2 { margin: 0; }
+    .studio-header p { margin: 2px 0 0; color: var(--muted); }
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      min-height: 590px;
+    }
+    .settings {
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      background: rgba(8, 12, 22, .32);
+    }
+    .setting-section { margin-bottom: 18px; }
+    .setting-section h3 {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+    }
+    .tab {
+      min-height: 38px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+    }
+    .tab.active { background: var(--surface-3); color: var(--text); }
+    .field-label {
+      display: block;
+      margin: 8px 0 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+    .two-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      padding: 4px;
+    }
+    .upload {
+      position: relative;
+      min-height: 104px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px dashed #53617d;
+      border-radius: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .upload input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .upload img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #090d18;
+    }
+    .effect-search { margin-bottom: 8px; }
+    .effect-list {
+      max-height: 184px;
+      display: grid;
+      gap: 5px;
+      overflow: auto;
+      padding-right: 3px;
+    }
+    .effect-option {
+      width: 100%;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      text-align: left;
+      color: var(--muted);
+    }
+    .effect-option small { color: var(--brand); }
+    .effect-option.active {
+      border-color: var(--brand);
+      background: rgba(113, 215, 255, .08);
+      color: var(--text);
+    }
+
+    .preview-column {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    .preview-toolbar {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .preview-toolbar strong { display: block; }
+    .preview-toolbar small { color: var(--muted); }
+    .preview-toolbar-actions { display: flex; gap: 8px; }
+    .preview-toolbar-actions button { min-height: 38px; padding: 7px 11px; }
+    .preview-area {
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      padding: 26px;
+      overflow: hidden;
+      background:
+        linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.025) 75%),
+        linear-gradient(45deg, rgba(255,255,255,.025) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.025) 75%),
+        #090d18;
+      background-position: 0 0, 14px 14px;
+      background-size: 28px 28px;
+    }
+    .preview-stage {
+      width: min(720px, 100%);
+      aspect-ratio: 16 / 9;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      background: #20294a;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .34);
+    }
+    .preview-content {
+      max-width: 88%;
+      max-height: 82%;
+      text-align: center;
+      overflow-wrap: anywhere;
+      font-weight: 850;
+      line-height: 1.05;
+      transform-origin: center;
+    }
+    .preview-content img {
+      display: block;
+      max-width: 620px;
+      max-height: 330px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .preview-content.is-animated {
+      animation-name: var(--motion);
+      animation-duration: var(--duration);
+      animation-iteration-count: var(--iterations);
+      animation-direction: var(--direction);
+      animation-timing-function: ease-in-out;
+      animation-fill-mode: both;
+    }
+    .download-bar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      z-index: 50;
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-3);
+      box-shadow: var(--shadow);
+      transition: .18s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes heroFloat { 0%,100% { transform: translateY(7px) rotate(-2deg) } 50% { transform: translateY(-12px) rotate(2deg) } }
+    @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes fade-out { from { opacity: 1 } to { opacity: 0 } }
+    @keyframes slide-left { from { opacity: 0; transform: translateX(180px) } to { opacity: 1; transform: translateX(0) } }
+    @keyframes slide-right { from { opacity: 0; transform: translateX(-180px) } to { opacity: 1; transform: translateX(0) } }
+    @keyframes slide-up { from { opacity: 0; transform: translateY(100px) } to { opacity: 1; transform: translateY(0) } }
+    @keyframes slide-down { from { opacity: 0; transform: translateY(-100px) } to { opacity: 1; transform: translateY(0) } }
+    @keyframes zoom-in { from { opacity: 0; transform: scale(.25) } to { opacity: 1; transform: scale(1) } }
+    @keyframes zoom-out { from { opacity: 0; transform: scale(1.8) } to { opacity: 1; transform: scale(1) } }
+    @keyframes bounce { 0%,100% { transform: translateY(0) } 45% { transform: translateY(-55px) } 65% { transform: translateY(-18px) } }
+    @keyframes shake { 0%,100% { transform: translateX(0) } 20%,60% { transform: translateX(-12px) } 40%,80% { transform: translateX(12px) } }
+    @keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.16) } }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    @keyframes spin-3d { from { transform: perspective(500px) rotateY(0) } to { transform: perspective(500px) rotateY(360deg) } }
+    @keyframes flip { from { transform: perspective(500px) rotateY(90deg); opacity: 0 } to { transform: perspective(500px) rotateY(0); opacity: 1 } }
+    @keyframes wave { 0%,100% { transform: translateY(0) rotate(0) } 25% { transform: translateY(-12px) rotate(-5deg) } 75% { transform: translateY(8px) rotate(5deg) } }
+    @keyframes blur-in { from { opacity: 0; filter: blur(16px) } to { opacity: 1; filter: blur(0) } }
+    @keyframes blur-out { from { opacity: 1; filter: blur(0) } to { opacity: 0; filter: blur(16px) } }
+    @keyframes glow { 0%,100% { filter: drop-shadow(0 0 2px #71d7ff) } 50% { filter: drop-shadow(0 0 18px #9d82ff) } }
+    @keyframes elastic { 0% { transform: scale(.2); opacity: 0 } 55% { transform: scale(1.18); opacity: 1 } 75% { transform: scale(.92) } 100% { transform: scale(1) } }
+    @keyframes swing { 20% { transform: rotate(12deg) } 40% { transform: rotate(-8deg) } 60% { transform: rotate(5deg) } 80% { transform: rotate(-3deg) } 100% { transform: rotate(0) } }
+    @keyframes float { 0%,100% { transform: translateY(8px) } 50% { transform: translateY(-18px) } }
+    @keyframes drop { 0% { transform: translateY(-90px); opacity: 0 } 70% { transform: translateY(8px) } 100% { transform: translateY(0); opacity: 1 } }
+    @keyframes scatter { 0% { transform: translate(0,0) rotate(0); opacity: 0 } 60% { transform: translate(35px,-25px) rotate(35deg); opacity: 1 } 100% { transform: translate(0,0) rotate(0) } }
+    @keyframes assembly { 0% { transform: scale(.15) rotate(90deg); opacity: 0; filter: blur(10px) } 100% { transform: scale(1) rotate(0); opacity: 1; filter: blur(0) } }
+    @keyframes glitch { 0%,100% { transform: translate(0); filter: none } 20% { transform: translate(-5px,2px); filter: hue-rotate(140deg) } 40% { transform: translate(5px,-2px); filter: hue-rotate(260deg) } 60% { transform: translate(-3px,-1px); filter: hue-rotate(40deg) } }
+    @keyframes color { 0%,100% { filter: hue-rotate(0) } 50% { filter: hue-rotate(180deg) } }
+    @keyframes gradient { 0%,100% { background-position: 0 50% } 50% { background-position: 100% 50% } }
+    @keyframes stretch { 0%,100% { transform: scaleX(1) } 50% { transform: scaleX(1.5) } }
+    @keyframes morph { 0%,100% { border-radius: 12px; transform: rotate(0) } 50% { border-radius: 50%; transform: rotate(90deg) } }
+    @keyframes tracking { from { letter-spacing: -8px; opacity: 0 } to { letter-spacing: 3px; opacity: 1 } }
+    @keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+    @keyframes rotate-x { from { transform: perspective(400px) rotateX(90deg) } to { transform: perspective(400px) rotateX(0) } }
+    @keyframes tilt { 0%,100% { transform: perspective(600px) rotateY(-12deg) rotateX(8deg) } 50% { transform: perspective(600px) rotateY(12deg) rotateX(-8deg) } }
+    @keyframes lift { from { transform: translateY(8px); box-shadow: 0 2px 4px rgba(0,0,0,.25) } to { transform: translateY(-8px); box-shadow: 0 18px 24px rgba(0,0,0,.45) } }
+    @keyframes ripple { 0% { box-shadow: 0 0 0 0 rgba(113,215,255,.7) } 100% { box-shadow: 0 0 0 38px rgba(113,215,255,0) } }
+    @keyframes border { 0%,100% { outline: 1px solid #71d7ff; outline-offset: 0 } 50% { outline: 3px solid #9d82ff; outline-offset: 7px } }
+    @keyframes sweep { 0% { background-position: -180% 0 } 100% { background-position: 180% 0 } }
+    @keyframes reveal { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+    @keyframes circle { from { clip-path: circle(0 at 50% 50%) } to { clip-path: circle(75% at 50% 50%) } }
+    @keyframes wobble { 0%,100% { transform: rotate(0) } 25% { transform: rotate(8deg) } 50% { transform: rotate(-8deg) } 75% { transform: rotate(4deg) } }
+    @keyframes expand { from { transform: scale(.5,.2); opacity:.2 } to { transform: scale(1); opacity:1 } }
+    @keyframes collapse { from { transform: scale(1) } to { transform: scale(.5,.2); opacity:.2 } }
+    @keyframes heartbeat { 0%,100% { transform: scale(1) } 15% { transform: scale(1.18) } 30% { transform: scale(1) } 45% { transform: scale(1.12) } }
+    @keyframes drift { 0% { transform: translate(-35px,12px) } 50% { transform: translate(35px,-12px) } 100% { transform: translate(-35px,12px) } }
+    @keyframes pixel { 0% { filter: blur(8px) contrast(3); opacity:0 } 100% { filter: blur(0) contrast(1); opacity:1 } }
+    @keyframes ripple-img { 0%,100% { transform: scale(1); filter:saturate(1) } 50% { transform: scale(1.08); filter:saturate(1.8) } }
+    @keyframes neon { 0%,100% { text-shadow:0 0 2px #fff,0 0 8px #71d7ff } 50% { text-shadow:0 0 5px #fff,0 0 22px #71d7ff,0 0 35px #9d82ff } }
+    @keyframes flip-card { 0% { transform: rotateY(0) } 100% { transform: rotateY(180deg) } }
+    @keyframes jitter { 0%,100% { transform: translate(0) } 25% { transform: translate(2px,-2px) } 50% { transform: translate(-2px,2px) } 75% { transform: translate(2px,2px) } }
+    @keyframes typewriter { from { width: 0 } to { width: 100% } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-demo span, .motion-object, .preview-content.is-animated {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr 340px; }
+      .motion-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 28px; }
+      .hero-demo { height: 180px; }
+      .section-head { align-items: start; flex-direction: column; }
+      .library-tools { width: 100%; }
+      .library-tools input { flex: 1; min-width: 0; width: auto; }
+      .motion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .studio-layout { grid-template-columns: 1fr; }
+      .settings { border-right: 0; border-bottom: 1px solid var(--line); }
+      .effect-list { max-height: 220px; }
+      .preview-area { min-height: 320px; padding: 14px; }
+    }
+    @media (max-width: 460px) {
+      main { padding-inline: 10px; }
+      .nav-inner { height: 58px; padding-inline: 10px; }
+      .hero h1 { letter-spacing: -2px; }
+      .motion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .motion-stage { height: 100px; }
+      .card-meta { min-height: 74px; }
+      .card-meta strong { font-size: 12px; }
+      .library-tools { flex-direction: column; }
+      .library-tools input, .library-tools select { width: 100%; }
+      .studio-header { align-items: flex-start; }
+      .studio-header .primary { padding-inline: 10px; }
+      .two-fields { grid-template-columns: 1fr; }
+      .preview-toolbar { align-items: flex-start; }
+      .preview-toolbar-actions { flex-direction: column; }
+      .preview-toolbar-actions button { min-width: 80px; }
+      .download-bar { flex-wrap: wrap; }
+      .download-bar button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <div class="brand"><span class="brand-mark">M</span><span>Motion Design</span></div>
+      <div class="nav-links">
+        <a href="#library">All motions</a>
+        <a href="studio.html" target="_blank" rel="noopener">Motion Studio</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Make every pixel <span>feel alive.</span></h1>
+        <p>Browse a complete motion library, preview effects, and turn text or your own images into downloadable animated designs.</p>
+        <div class="hero-actions">
+          <a href="#library" class="primary" style="text-decoration:none">Explore motions</a>
+          <a href="studio.html" target="_blank" rel="noopener" class="secondary" style="text-decoration:none;display:inline-grid;place-items:center">Open studio</a>
+        </div>
+      </div>
+      <div class="hero-demo" aria-label="Reference artwork"><img src="assets/reference-artwork.png" alt="A mysterious figure seated in a dark forest"></div>
+    </section>
+
+    <section id="library" aria-labelledby="library-title">
+      <div class="section-head">
+        <div>
+          <h2 id="library-title">Motion library</h2>
+          <p>Tap replay to preview an effect.</p>
+        </div>
+        <div class="library-tools">
+          <input id="librarySearch" type="search" placeholder="Search motion" aria-label="Search motion">
+          <select id="categoryFilter" aria-label="Filter category"></select>
+        </div>
+      </div>
+      <div id="motionLibrary"></div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const motionLibrary = [
+        ["Text / Word Animations", "word", [
+          ["Fade In","fade-in"],["Fade Out","fade-out"],["Slide Left","slide-left"],["Slide Right","slide-right"],
+          ["Slide Up","slide-up"],["Slide Down","slide-down"],["Typewriter","typewriter"],["Word Reveal","reveal"],
+          ["Zoom In","zoom-in"],["Zoom Out","zoom-out"],["Text Blur In","blur-in"],["Text Blur Out","blur-out"],
+          ["Bounce","bounce"],["Shake","shake"],["Rotate","spin"],["Flip","flip"],["Wave","wave"],["Glitch","glitch"],
+          ["Neon Glow","neon"],["Color Change","color"],["Gradient Flow","gradient"],["Stretch","stretch"],
+          ["Elastic","elastic"],["Morphing Text","morph"],["Letter Spacing","tracking"],["Text Shimmer","shimmer"],
+          ["3D Text Rotation","spin-3d"],["Text Mask Reveal","circle"]
+        ]],
+        ["Letter Animations", "letter", [
+          ["Letter by Letter / Stagger","assembly"],["Letter Bounce","bounce"],["Letter Rotation","spin"],["Letter Flip","flip"],
+          ["Letter Slide","slide-up"],["Letter Drop","drop"],["Letter Float","float"],["Letter Wave","wave"],
+          ["Letter Shake","shake"],["Letter Zoom","zoom-in"],["Letter Scatter","scatter"],["Letter Assemble","assembly"],
+          ["Letter Morph","morph"],["Letter Swing","swing"],["Letter Spin","spin-3d"],["Letter Elastic","elastic"],
+          ["Letter Glow","glow"],["Letter Fade","fade-in"],["Letter 3D Flip","rotate-x"]
+        ]],
+        ["Image Animations", "image", [
+          ["Image Zoom In","zoom-in"],["Image Zoom Out","zoom-out"],["Pan / Drift","drift"],["Fade In","fade-in"],
+          ["Slide In","slide-left"],["Rotate","spin"],["Flip Horizontal","flip"],["3D Rotation","spin-3d"],
+          ["Blur Reveal","blur-in"],["Mask Reveal","reveal"],["Circular Reveal","circle"],["Glitch","glitch"],
+          ["Pixelate Reveal","pixel"],["Ripple / Distortion","ripple-img"],["Light Sweep","sweep"],
+          ["Floating Image","float"],["Parallax Preview","drift"],["Image Shatter Preview","scatter"],["Image Assemble","assembly"]
+        ]],
+        ["Icon / Logo Animations", "icon", [
+          ["Draw / Stroke Reveal","reveal"],["Rotate","spin"],["Bounce","bounce"],["Pulse","pulse"],["Shake","shake"],
+          ["Spin","spin-3d"],["Flip","flip"],["Morph","morph"],["Glow","glow"],["Pop / Elastic","elastic"],
+          ["Swing","swing"],["Particle Assemble Preview","assembly"],["Wobble","wobble"]
+        ]],
+        ["Button Animations", "button", [
+          ["Hover Scale / Pulse","pulse"],["Ripple Click","ripple"],["Press / Bounce","bounce"],["Shake","shake"],
+          ["Animated Border","border"],["Gradient Shift","gradient"],["Glow","glow"],["Magnetic Preview","drift"],
+          ["3D Tilt","tilt"],["Shadow Lift","lift"],["Arrow / Slide","slide-left"]
+        ]],
+        ["Card / Container Animations", "card", [
+          ["Fade In","fade-in"],["Slide In","slide-up"],["Zoom In","zoom-in"],["Flip Card","flip-card"],
+          ["3D Tilt","tilt"],["Expand","expand"],["Collapse","collapse"],["Hover Lift","lift"],
+          ["Stagger Reveal","assembly"],["Border Draw Preview","border"]
+        ]],
+        ["Background Animations", "background", [
+          ["Animated Gradient","gradient"],["Floating Objects","float"],["Liquid / Blob Morph","morph"],
+          ["Smoke / Wave Preview","wave"],["Particle Drift Preview","drift"],["Aurora / Color Shift","color"],
+          ["Moving / Shimmer Grid","shimmer"],["Geometric Movement","spin"],["Noise / Glitch","jitter"],
+          ["Light Rays / Sweep","sweep"]
+        ]],
+        ["Advanced Motion Effects", "advanced", [
+          ["Parallax","drift"],["Morphing","morph"],["Stagger","assembly"],["Magnetic Movement Preview","drift"],
+          ["Scroll Reveal","slide-up"],["Scroll Scrubbing Preview","reveal"],["Pinning Preview","lift"],
+          ["Spring Physics","elastic"],["Inertia / Momentum Preview","drift"],["Motion Blur","blur-in"],
+          ["Liquid Transition Preview","morph"],["Particle System Preview","scatter"],["3D Perspective","tilt"],
+          ["Shared Layout Preview","expand"]
+        ]]
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const state = { source: "text", effect: "fade-in", effectName: "Fade In", imageUrl: "" };
+
+      function showToast(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+
+      function renderLibrary() {
+        const query = $("librarySearch").value.trim().toLowerCase();
+        const selectedCategory = $("categoryFilter").value;
+        const library = $("motionLibrary");
+        library.innerHTML = "";
+
+        motionLibrary.forEach(([category, type, items]) => {
+          if (selectedCategory !== "all" && selectedCategory !== category) return;
+          const matches = items.filter(([name]) => name.toLowerCase().includes(query));
+          if (!matches.length) return;
+
+          const section = document.createElement("section");
+          section.className = "category";
+          section.innerHTML = `<h3 class="category-title">${category}<span>${matches.length}</span></h3>`;
+          const grid = document.createElement("div");
+          grid.className = "motion-grid";
+
+          matches.forEach(([name, effect]) => {
+            const card = document.createElement("article");
+            card.className = "motion-card";
+            card.innerHTML =
+              `<div class="motion-stage"><div class="motion-object ${type === "image" ? "image-object" : type === "icon" ? "icon-object" : type === "card" || type === "background" || type === "advanced" ? "card-object" : ""}" style="--motion:${effect}">${type === "image" ? "✦" : type === "icon" ? "✧" : type === "button" ? "Click" : type === "card" || type === "background" || type === "advanced" ? "CARD" : "Motion"}</div></div>` +
+              `<div class="card-meta"><div><strong>${name}</strong><span>${effect}</span></div><button type="button" aria-label="Replay ${name}" title="Replay">↻</button></div>`;
+            card.querySelector("button").addEventListener("click", () => replayCard(card));
+            card.querySelector(".motion-stage").addEventListener("click", () => useInStudio(name, effect));
+            grid.append(card);
+          });
+          section.append(grid);
+          library.append(section);
+        });
+      }
+
+      function replayCard(card) {
+        const object = card.querySelector(".motion-object");
+        object.style.animation = "none";
+        void object.offsetWidth;
+        object.style.animation = "";
+      }
+
+      function useInStudio(name, effect) {
+        window.open(`studio.html?effect=${encodeURIComponent(effect)}&name=${encodeURIComponent(name)}`, "_blank", "noopener");
+      }
+
+      function escapeHtml(value) {
+        return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function getEffects() {
+        const unique = new Map();
+        motionLibrary.forEach(([, , items]) => items.forEach(([name, effect]) => {
+          if (!unique.has(effect)) unique.set(effect, name);
+        }));
+        return [...unique.entries()].map(([effect, name]) => [name, effect]);
+      }
+
+      function renderEffectList() {
+        const query = $("effectSearch").value.trim().toLowerCase();
+        const list = $("effectList");
+        list.innerHTML = "";
+        getEffects().filter(([name]) => name.toLowerCase().includes(query)).forEach(([name, effect]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "effect-option" + (effect === state.effect ? " active" : "");
+          button.setAttribute("role", "option");
+          button.setAttribute("aria-selected", String(effect === state.effect));
+          button.innerHTML = `<span>${name}</span><small>${effect}</small>`;
+          button.addEventListener("click", () => {
+            state.effect = effect;
+            state.effectName = name;
+            $("effectName").textContent = name;
+            renderEffectList();
+            updatePreview();
+          });
+          list.append(button);
+        });
+      }
+
+      function safeDuration() {
+        const value = Number($("duration").value);
+        return Number.isFinite(value) && value >= .2 ? value : 2;
+      }
+
+      function currentCssAnimation() {
+        return `animation: ${state.effect} ${safeDuration()}s ease-in-out ${$("loopMode").value} ${$("direction").value} both;`;
+      }
+
+      function replay() {
+        const content = $("previewContent");
+        content.classList.remove("is-animated");
+        void content.offsetWidth;
+        content.classList.add("is-animated");
+      }
+
+      function updatePreview() {
+        const content = $("previewContent");
+        $("previewStage").style.background = $("stageColor").value;
+        content.style.setProperty("--motion", state.effect);
+        content.style.setProperty("--duration", `${safeDuration()}s`);
+        content.style.setProperty("--iterations", $("loopMode").value);
+        content.style.setProperty("--direction", $("direction").value);
+
+        if (state.source === "text") {
+          content.innerHTML = escapeHtml($("textInput").value || "Make it move").replace(/\n/g, "<br>");
+          content.style.fontSize = `${Math.max(12, Math.min(180, Number($("fontSize").value) || 72))}px`;
+          content.style.color = $("textColor").value;
+        } else if (state.imageUrl) {
+          content.innerHTML = "";
+          const image = document.createElement("img");
+          image.src = state.imageUrl;
+          image.alt = "Uploaded motion artwork";
+          content.append(image);
+        } else {
+          content.textContent = "Upload an image";
+          content.style.fontSize = "32px";
+          content.style.color = $("textColor").value;
+        }
+        replay();
+      }
+
+      function getKeyframes() {
+        for (const sheet of document.styleSheets) {
+          let rules;
+          try { rules = sheet.cssRules; } catch { continue; }
+          for (const rule of rules) {
+            if (rule instanceof CSSKeyframesRule && rule.name === state.effect) return rule.cssText;
+          }
+        }
+        return "";
+      }
+
+      function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function copyCss() {
+        const css = `.motion-element {\n  ${currentCssAnimation()}\n  transform-origin: center;\n}\n\n${getKeyframes()}`;
+        try {
+          await navigator.clipboard.writeText(css);
+          showToast("CSS copied");
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = css;
+          document.body.append(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+          showToast("CSS copied");
+        }
+      }
+
+      function downloadSvg() {
+        if (state.source === "image" && !state.imageUrl) {
+          showToast("Upload an image first");
+          return;
+        }
+        let content;
+        if (state.source === "text") {
+          content = ($("textInput").value || "Make it move").split(/\n/).slice(0, 8).map((line, index) =>
+            `<text x="800" y="${300 + index * Math.max(30, Number($("fontSize").value) || 72)}" text-anchor="middle" fill="${escapeHtml($("textColor").value)}" font-size="${Math.max(12, Math.min(180, Number($("fontSize").value) || 72))}" font-family="Arial, sans-serif" font-weight="800">${escapeHtml(line)}</text>`
+          ).join("");
+        } else {
+          content = `<image href="${state.imageUrl}" x="300" y="100" width="1000" height="700" preserveAspectRatio="xMidYMid contain"/>`;
+        }
+        const svg =
+          `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">\n` +
+          `<rect width="1600" height="900" rx="36" fill="${$("stageColor").value}"/>\n` +
+          `<g class="motion-element">${content}</g>\n` +
+          `<style>${getKeyframes()}\n.motion-element{transform-box:fill-box;transform-origin:center;${currentCssAnimation()}}</style>\n</svg>`;
+        downloadFile(`motion-${state.effect}-${state.source}.svg`, svg, "image/svg+xml");
+        showToast("SVG downloaded");
+      }
+
+      function downloadHtml() {
+        if (state.source === "image" && !state.imageUrl) {
+          showToast("Upload an image first");
+          return;
+        }
+        const content = state.source === "text"
+          ? `<div class="motion-element" style="color:${$("textColor").value};font-size:${Math.max(12, Math.min(180, Number($("fontSize").value) || 72))}px">${escapeHtml($("textInput").value || "Make it move").replace(/\n/g, "<br>")}</div>`
+          : `<img class="motion-element" src="${state.imageUrl}" alt="Animated artwork">`;
+        const html =
+          `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motion Export</title>\n` +
+          `<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;overflow:hidden;background:${$("stageColor").value};font:800 72px/1.05 Arial,sans-serif}.motion-element{max-width:86vw;max-height:82vh;text-align:center;font-weight:800;transform-origin:center;${currentCssAnimation()}}img.motion-element{width:auto;height:auto;object-fit:contain}${getKeyframes()}@media(prefers-reduced-motion:reduce){.motion-element{animation-duration:1ms!important;animation-iteration-count:1!important}}</style>\n` +
+          `</head><body>${content}</body></html>`;
+        downloadFile(`motion-${state.effect}-${state.source}.html`, html, "text/html");
+        showToast("HTML downloaded");
+      }
+
+      const filter = $("categoryFilter");
+      filter.innerHTML = `<option value="all">All categories</option>` + motionLibrary.map(([category]) => `<option value="${category}">${category}</option>`).join("");
+
+      $("librarySearch").addEventListener("input", renderLibrary);
+      filter.addEventListener("change", renderLibrary);
+
+      renderLibrary();
+
+      const savedTheme = localStorage.getItem("motion-theme");
+      if (savedTheme === "dark") document.body.classList.add("dark");
+
+      let lastTap = 0;
+      document.addEventListener("dblclick", () => {
+        document.body.classList.toggle("dark");
+        localStorage.setItem("motion-theme", document.body.classList.contains("dark") ? "dark" : "light");
+      });
+      document.addEventListener("touchend", () => {
+        const now = Date.now();
+        if (now - lastTap < 320) {
+          document.body.classList.toggle("dark");
+          localStorage.setItem("motion-theme", document.body.classList.contains("dark") ? "dark" : "light");
+          lastTap = 0;
+        } else {
+          lastTap = now;
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
