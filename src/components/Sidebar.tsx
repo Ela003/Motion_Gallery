@@ -73,7 +73,19 @@ const sidebarVariants: Variants = {
 };
 const groupVariants: Variants = {
   hidden: { opacity: 1 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.045 } },
+  visible: { opacity: 1, transition: { staggerChildren: 0.055 } },
+};
+const groupContentVariants: Variants = {
+  hidden: { opacity: 1 },
+  visible: { opacity: 1, transition: { delayChildren: 0.62, staggerChildren: 0.045 } },
+};
+const groupBarVariants: Variants = {
+  hidden: { scaleX: 0, opacity: 0 },
+  visible: { scaleX: [0, 1, 0], opacity: [1, 1, 0], transition: { duration: 0.58, times: [0, 0.72, 1], ease: "easeInOut" } },
+};
+const groupLabelVariants: Variants = {
+  hidden: { opacity: 0, x: -5 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.22, ease: "easeOut" } },
 };
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 7 },
@@ -104,8 +116,10 @@ export function Sidebar({ active, setActive, collapsed, toggleCollapsed, instanc
       <div className="sidebar-scroll">
         {navigation.map((group) => (
           <motion.div className="nav-group" key={group.heading} variants={groupVariants}>
-            <AnimatePresence initial={false}>{!collapsed && <motion.p animate={{ opacity: 1, x: 0 }} className="nav-heading" exit={{ opacity: 0, x: -6 }} initial={reduceMotion ? false : { opacity: 0, x: -6 }} transition={{ duration: reduceMotion ? 0 : 0.18 }}>{group.heading}</motion.p>}</AnimatePresence>
-            {group.items.map(({ id, label, icon: Icon }) => (
+            {!reduceMotion && <motion.span aria-hidden="true" className="nav-group-reveal-bar" initial="hidden" variants={groupBarVariants} />}
+            <motion.div className="nav-group-content" variants={groupContentVariants}>
+              <AnimatePresence initial={false}>{!collapsed && <motion.p className="nav-heading" exit={{ opacity: 0, x: -6 }} variants={groupLabelVariants}>{group.heading}</motion.p>}</AnimatePresence>
+              {group.items.map(({ id, label, icon: Icon }) => (
               <motion.button
                 aria-current={active === id ? "page" : undefined}
                 aria-label={label}
@@ -125,7 +139,8 @@ export function Sidebar({ active, setActive, collapsed, toggleCollapsed, instanc
                   {!collapsed && <motion.span className="nav-label-motion" initial={reduceMotion ? false : { opacity: 0, x: -5 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -5 }} transition={{ duration: reduceMotion ? 0 : 0.18 }}><NavLetterLabel label={label} /></motion.span>}
                 </AnimatePresence>
               </motion.button>
-            ))}
+              ))}
+            </motion.div>
           </motion.div>
         ))}
       </div>

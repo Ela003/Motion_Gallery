@@ -6,6 +6,7 @@ import { Dashboard, ProjectsPage } from "./components/HomePages";
 import { MotionLibrary } from "./components/MotionLibrary";
 import { NavLetterLabel, navLetterAnimations, Sidebar } from "./components/Sidebar";
 import { StudioEditor } from "./components/StudioEditor";
+import { CinematicWipe, CinematicWords } from "./components/CinematicReveal";
 import { ScrollMotionProvider, useScrollMotion } from "./components/ScrollMotion";
 import { useStudioStore, type IntroSetting } from "./store/useStudioStore";
 import type { ElementKind, SectionId } from "./types";
@@ -20,6 +21,7 @@ const sectionTitles: Record<SectionId, string> = {
 const editorSections: SectionId[] = ["text", "image", "button", "background", "icons", "shapes", "threeD", "scroll", "transitions", "timeline"];
 const AmbientBackground = lazy(() => import("./components/AmbientBackground").then((module) => ({ default: module.AmbientBackground })));
 const defaultIntroVideo = "/assets/motion-design-studio-brand-intro.mp4";
+const isSectionId = (value: unknown): value is SectionId => typeof value === "string" && Object.prototype.hasOwnProperty.call(sectionTitles, value);
 
 function useIntroSource(setting: IntroSetting) {
   const [customUrl, setCustomUrl] = useState<string | null>(null);
@@ -62,7 +64,7 @@ function SettingsPage() {
   const background = project?.background;
   return (
     <section className="settings-page">
-      <header className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1>Global settings</h1><p>Set the look and motion preferences for this browser.</p></div></header>
+      <header className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1><CinematicWords text="Global settings" /></h1><p>Set the look and motion preferences for this browser.</p></div></header>
       <div className="settings-grid-page">
         <article className="settings-card intro-media-settings">
           <div className="settings-card-heading"><div><h2>Website intro media</h2><p>Shown full screen when the website opens. Videos play once, then open the dashboard.</p></div></div>
@@ -143,9 +145,36 @@ function App() {
   const lastTap = useRef(0);
   const lastTouchThemeToggle = useRef(0);
   const mainContentRef = useRef<HTMLElement>(null);
+  const skipHistoryPush = useRef(false);
+  const initializedHistory = useRef(false);
 
   useEffect(() => { void loadProjects(); }, [loadProjects]);
   useEffect(() => { void loadIntroSetting(); }, [loadIntroSetting]);
+  useEffect(() => {
+    if (!initializedHistory.current) {
+      initializedHistory.current = true;
+      const restored = window.history.state?.motionDesignSection;
+      if (isSectionId(restored) && restored !== activeSection) {
+        skipHistoryPush.current = true;
+        setActiveSection(restored);
+      } else window.history.replaceState({ ...window.history.state, motionDesignSection: activeSection }, "");
+      return;
+    }
+    if (skipHistoryPush.current) { skipHistoryPush.current = false; return; }
+    if (window.history.state?.motionDesignSection !== activeSection) window.history.pushState({ ...window.history.state, motionDesignSection: activeSection }, "");
+  }, [activeSection, setActiveSection]);
+  useEffect(() => {
+    const restoreSection = (event: PopStateEvent) => {
+      const candidate = event.state?.motionDesignSection;
+      const section = isSectionId(candidate) ? candidate : "dashboard";
+      if (section !== useStudioStore.getState().activeSection) {
+        skipHistoryPush.current = true;
+        setActiveSection(section);
+      }
+    };
+    window.addEventListener("popstate", restoreSection);
+    return () => window.removeEventListener("popstate", restoreSection);
+  }, [setActiveSection]);
   useEffect(() => {
     if (mainContentRef.current) mainContentRef.current.scrollTop = 0;
   }, [activeSection]);
@@ -256,7 +285,7 @@ function App() {
         <div className="content-topline"><span>{sectionTitles[activeSection]}</span><div><span className="save-status"><i />Autosaved</span><span className="cloud-note">Saved on this device</span></div></div>
         {loadError && <div className="error-banner" role="alert">{loadError}<button onClick={() => useStudioStore.setState({ loadError: null })} type="button">Dismiss</button></div>}
         <AnimatePresence mode="wait">
-          <motion.div className="page-content" key={activeSection} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
+          <motion.div className="page-content" key={activeSection} initial={false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
             {activeSection === "dashboard" && <Dashboard setSection={setActiveSection} />}
             {activeSection === "library" && <MotionLibrary onUsePreset={applyPreset} />}
             {activeSection === "projects" && <ProjectsPage setSection={setActiveSection} />}
@@ -272,6 +301,7 @@ function App() {
           </button>
         ))}
       </nav>
+      <CinematicWipe pageKey={activeSection} reducedMotion={reducedMotion} />
     </div></ScrollMotionProvider>
   );
 }

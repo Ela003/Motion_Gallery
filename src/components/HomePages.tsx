@@ -5,6 +5,7 @@ import {
 import { motionPresets, motionGroups, type MotionPreset } from "../data/motions";
 import { useStudioStore } from "../store/useStudioStore";
 import type { SectionId } from "../types";
+import { CinematicWords } from "./CinematicReveal";
 
 interface DashboardProps {
   setSection: (section: SectionId) => void;
@@ -52,7 +53,7 @@ export function Dashboard({ setSection }: DashboardProps) {
       <section className="welcome-panel">
         <div className="welcome-copy">
           <p className="eyebrow">YOUR MOTION WORKSPACE</p>
-          <h1>Good ideas deserve <span>great motion.</span></h1>
+          <h1><CinematicWords text="Good ideas deserve" /> <span className="welcome-highlight"><CinematicWords text="great motion." /></span></h1>
           <p>Create, explore, and save animated designs. Projects stay on this device.</p>
           <div className="welcome-actions">
             <button className="button button-primary" disabled={creating} onClick={newProject} type="button"><Plus size={17} />{creating ? "Creating…" : "Create project"}</button>
@@ -122,7 +123,7 @@ export function ProjectsPage({ setSection }: ProjectsPageProps) {
   return (
     <section className="projects-page">
       <header className="page-heading">
-        <div><p className="eyebrow">LOCAL PROJECTS</p><h1>Project manager</h1><p>Your creations are saved privately in this browser.</p></div>
+        <div><p className="eyebrow">LOCAL PROJECTS</p><h1><CinematicWords text="Project manager" /></h1><p>Your creations are saved privately in this browser.</p></div>
         <button className="button button-primary" onClick={create} type="button"><Plus size={16} />New project</button>
       </header>
       <div className="project-toolbar"><label className="search-field"><Search size={16} /><input aria-label="Search projects" onChange={(event) => setQuery(event.target.value)} placeholder="Search projects" value={query} /></label><span>{filtered.length} projects</span></div>

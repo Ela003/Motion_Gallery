@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { gsap } from "gsap";
 import { motionGroups, motionKeyframes, motionPresets, type MotionPreset } from "../data/motions";
 import type { MotionKeyframe } from "../data/motions";
+import { CinematicWords } from "./CinematicReveal";
 
 interface MotionLibraryProps {
   onUsePreset: (preset: MotionPreset) => void;
@@ -90,7 +91,7 @@ export function MotionLibrary({ onUsePreset }: MotionLibraryProps) {
       <header className="page-heading library-heading">
         <div>
           <p className="eyebrow">MOTION CATALOG</p>
-          <h1>Animation library</h1>
+          <h1><CinematicWords text="Animation library" /></h1>
           <p>Explore and apply all {motionPresets.length} migrated motion examples.</p>
         </div>
         <button className="button button-primary" onClick={addCustom} type="button"><Plus size={17} />Create preset</button>

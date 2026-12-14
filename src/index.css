@@ -93,6 +93,27 @@ a { color: inherit; }
   transition: translate var(--scroll-motion-duration, 0ms) ease-out, rotate var(--scroll-motion-duration, 0ms) ease-out, scale var(--scroll-motion-duration, 0ms) ease-out, filter var(--scroll-motion-duration, 0ms) ease-out;
 }
 :root[data-scroll-motion-active="true"] .app-frame [data-scroll-motion-target] { will-change: translate, rotate, scale; }
+.cinematic-wipe { position: fixed; z-index: 90; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(112deg, #080b18 0%, #15102e 46%, #211343 100%); will-change: transform; }
+.cinematic-wipe::after { content: ""; width: 3px; position: absolute; top: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(101,220,255,.82), #a47bff 48%, rgba(72,219,255,.88)); box-shadow: 0 0 9px 2px rgba(90,211,255,.72), 0 0 24px 8px rgba(140,92,255,.52); }
+.cinematic-words { white-space: normal; }
+.cinematic-word-wrap { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.cinematic-word { display: inline-block; opacity: 0; filter: blur(5px); transform: translateY(115%); animation: cinematic-word-reveal 520ms cubic-bezier(.2,.78,.25,1) both; animation-delay: calc(860ms + var(--cinematic-word-index, 0) * 85ms); }
+.page-content .page-heading > div > p:not(.eyebrow), .page-content .welcome-copy > p:not(.eyebrow) { opacity: 0; animation: cinematic-description-reveal 420ms cubic-bezier(.2,.75,.25,1) both; animation-delay: 1.68s; }
+.page-content .welcome-art, .page-content .preset-demo-image, .page-content .project-thumb { clip-path: inset(0 100% 0 0); animation: cinematic-image-reveal 560ms cubic-bezier(.76,0,.18,1) both; animation-delay: 2.5s; }
+.page-content .recent-grid > *, .page-content .quick-motion-grid > *, .page-content .preset-grid > .preset-card, .page-content .project-grid > .project-card, .page-content .settings-grid-page > *, .page-content .editor-layout > *, .page-content .canvas-shell, .page-content .three-card, .page-content .timeline {
+  opacity: 0;
+  animation: cinematic-card-reveal 520ms cubic-bezier(.2,.78,.25,1) both;
+  animation-delay: calc(2.2s + var(--cinematic-card-index, 0) * 90ms);
+}
+.page-content button:not(.button-primary), .page-content .button:not(.button-primary) {
+  animation: cinematic-button-reveal 380ms cubic-bezier(.2,.78,.25,1) both;
+  animation-delay: 3.05s;
+}
+.page-content button.button-primary { animation-name: primary-color-cycle, cinematic-button-reveal; animation-duration: 8s, 380ms; animation-timing-function: ease-in-out, cubic-bezier(.2,.78,.25,1); animation-delay: 0s, 3.05s; animation-iteration-count: infinite, 1; animation-fill-mode: none, both; }
+.page-content .recent-grid > :nth-child(1), .page-content .quick-motion-grid > :nth-child(1), .page-content .preset-grid > :nth-child(1), .page-content .project-grid > :nth-child(1), .page-content .settings-grid-page > :nth-child(1), .page-content .editor-layout > :nth-child(1) { --cinematic-card-index: 0; }
+.page-content .recent-grid > :nth-child(2), .page-content .quick-motion-grid > :nth-child(2), .page-content .preset-grid > :nth-child(2), .page-content .project-grid > :nth-child(2), .page-content .settings-grid-page > :nth-child(2), .page-content .editor-layout > :nth-child(2) { --cinematic-card-index: 1; }
+.page-content .recent-grid > :nth-child(3), .page-content .quick-motion-grid > :nth-child(3), .page-content .preset-grid > :nth-child(3), .page-content .project-grid > :nth-child(3), .page-content .settings-grid-page > :nth-child(3), .page-content .editor-layout > :nth-child(3) { --cinematic-card-index: 2; }
+.page-content .recent-grid > :nth-child(n+4), .page-content .quick-motion-grid > :nth-child(n+4), .page-content .preset-grid > :nth-child(n+4), .page-content .project-grid > :nth-child(n+4), .page-content .settings-grid-page > :nth-child(n+4) { --cinematic-card-index: 3; }
 .ambient-atmosphere:not(.ambient-atmosphere-active) { display: none; }
 .ambient-atmosphere::before, .ambient-atmosphere::after {
   content: "";
@@ -222,7 +243,9 @@ a { color: inherit; }
 }
 .sidebar-collapsed { width: 76px; }
 .sidebar-scroll { flex: 1; overflow: auto; overflow-x: hidden; padding: 17px 12px; }
-.nav-group { margin: 0 0 17px; }
+.nav-group { position: relative; margin: 0 0 17px; }
+.nav-group-reveal-bar { height: 2px; position: absolute; z-index: 2; top: 0; left: 0; right: 0; transform-origin: left center; border-radius: 999px; background: linear-gradient(90deg, #9b6cff, #5b8cff 58%, #42e4ff); box-shadow: 0 0 10px rgba(137,104,255,.52), 0 0 16px rgba(66,228,255,.28); pointer-events: none; }
+.nav-group-content { position: relative; }
 .nav-heading { margin: 0 0 7px 10px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
 .nav-item {
   width: 100%;
@@ -351,7 +374,7 @@ a { color: inherit; }
 }
 .welcome-copy { position: relative; z-index: 2; max-width: 670px; padding: 35px 36px 62px; }
 .welcome-copy h1 { max-width: 580px; margin: 6px 0 11px; font-size: clamp(36px, 5vw, 59px); line-height: 1.02; letter-spacing: -2.6px; }
-.welcome-copy h1 span { color: var(--brand); }
+.welcome-copy h1 .welcome-highlight { color: var(--brand); }
 .welcome-copy > p:not(.eyebrow) { max-width: 510px; margin: 0; color: var(--muted); font-size: 15px; }
 .welcome-panel { animation: blurOut 2s ease-in-out 2 alternate both; }
 .welcome-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
@@ -640,6 +663,11 @@ a { color: inherit; }
 
 @keyframes orbit { to { transform: rotateX(68deg) rotateZ(335deg); } }
 @keyframes primary-color-cycle { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes cinematic-word-reveal { from { opacity: 0; transform: translateY(115%); filter: blur(5px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+@keyframes cinematic-description-reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes cinematic-image-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes cinematic-card-reveal { from { opacity: 0; translate: 0 14px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes cinematic-button-reveal { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 @keyframes ambient-mesh-drift { 0% { transform: translate3d(-3%, -2%, 0) scale(1); } 100% { transform: translate3d(3%, 2%, 0) scale(1.08); } }
 @keyframes ambient-smoke-drift { 0% { transform: translate3d(4%, -2%, 0) scale(1.04) rotate(-2deg); } 100% { transform: translate3d(-4%, 3%, 0) scale(1.12) rotate(2deg); } }
 @keyframes cardFloat { 0%, 100% { transform: rotate(-8deg) translateY(3px); } 50% { transform: rotate(-4deg) translateY(-8px); } }
@@ -657,9 +685,11 @@ a { color: inherit; }
   scroll-behavior: auto !important;
   transition-duration: .01ms !important;
 }
+.force-reduced-motion .cinematic-word, .force-reduced-motion .page-heading p:not(.eyebrow), .force-reduced-motion .welcome-copy > p:not(.eyebrow), .force-reduced-motion .page-content .recent-grid > *, .force-reduced-motion .page-content .quick-motion-grid > *, .force-reduced-motion .page-content .preset-grid > .preset-card, .force-reduced-motion .page-content .project-grid > .project-card, .force-reduced-motion .page-content .settings-grid-page > *, .force-reduced-motion .page-content .editor-layout > *, .force-reduced-motion .page-content .canvas-shell, .force-reduced-motion .page-content .three-card, .force-reduced-motion .page-content .timeline, .force-reduced-motion .page-content button, .force-reduced-motion .page-content .button { animation: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; translate: none !important; scale: none !important; transform: none !important; }
 .force-reduced-motion .welcome-panel { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
+  .cinematic-word, .page-content .page-heading p:not(.eyebrow), .page-content .welcome-copy > p:not(.eyebrow), .page-content .recent-grid > *, .page-content .quick-motion-grid > *, .page-content .preset-grid > .preset-card, .page-content .project-grid > .project-card, .page-content .settings-grid-page > *, .page-content .editor-layout > *, .page-content .canvas-shell, .page-content .three-card, .page-content .timeline, .page-content button, .page-content .button, .page-content .welcome-art, .page-content .preset-demo-image, .page-content .project-thumb { animation: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; translate: none !important; scale: none !important; transform: none !important; }
   .topbar-marquee-track, .animated-search-placeholder > span { animation: none !important; }
   .motion-card *, .preset-demo, .art-card, .art-orbit, .ambient-atmosphere::before, .ambient-atmosphere::after, .button-primary { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .welcome-panel { animation: none !important; }
