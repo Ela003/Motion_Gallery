@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { MotionPreset } from "../data/motions";
-import { listProjects, removeProject, saveProject } from "../lib/database";
+import { getSetting, listProjects, removeProject, saveProject, saveSetting } from "../lib/database";
 import type { BackgroundSettings, ElementKind, MotionProject, SectionId, StudioElement } from "../types";
 
 const defaultBackground: BackgroundSettings = {
@@ -13,6 +13,7 @@ const defaultBackground: BackgroundSettings = {
   enabled: true,
 };
 let projectsLoadPromise: Promise<void> | null = null;
+export type IntroSetting = { kind: "default" } | { kind: "custom"; blob: Blob; fileName: string } | { kind: "disabled" };
 
 function createElement(kind: ElementKind, count: number): StudioElement {
   const id = crypto.randomUUID();
@@ -54,6 +55,10 @@ interface StudioState {
   setDoubleTapThemeEnabled: (enabled: boolean) => void;
   videoBackgroundEnabled: boolean;
   setVideoBackgroundEnabled: (enabled: boolean) => void;
+  introSetting: IntroSetting;
+  introSettingsLoaded: boolean;
+  loadIntroSetting: () => Promise<void>;
+  setIntroSetting: (setting: IntroSetting) => Promise<void>;
   projects: MotionProject[];
   activeProjectId: string | null;
   selectedElementId: string | null;
@@ -97,6 +102,20 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   setVideoBackgroundEnabled: (enabled) => {
     localStorage.setItem("motion-video-background", String(enabled));
     set({ videoBackgroundEnabled: enabled });
+  },
+  introSetting: { kind: "default" },
+  introSettingsLoaded: false,
+  loadIntroSetting: async () => {
+    try {
+      const stored = await getSetting<IntroSetting>("web-intro");
+      set({ introSetting: stored ?? { kind: "default" }, introSettingsLoaded: true });
+    } catch {
+      set({ introSettingsLoaded: true });
+    }
+  },
+  setIntroSetting: async (introSetting) => {
+    await saveSetting("web-intro", introSetting);
+    set({ introSetting });
   },
   projects: [],
   activeProjectId: null,

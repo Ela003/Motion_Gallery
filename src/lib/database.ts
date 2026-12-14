@@ -7,12 +7,16 @@ interface MotionStudioDB extends DBSchema {
     value: MotionProject;
     indexes: { "by-updated": number };
   };
+  settings: { key: string; value: unknown };
 }
 
-const database = openDB<MotionStudioDB>("motion-studio", 1, {
+const database = openDB<MotionStudioDB>("motion-studio", 2, {
   upgrade(db) {
-    const projects = db.createObjectStore("projects", { keyPath: "id" });
-    projects.createIndex("by-updated", "updatedAt");
+    if (!db.objectStoreNames.contains("projects")) {
+      const projects = db.createObjectStore("projects", { keyPath: "id" });
+      projects.createIndex("by-updated", "updatedAt");
+    }
+    if (!db.objectStoreNames.contains("settings")) db.createObjectStore("settings");
   },
 });
 
@@ -26,4 +30,12 @@ export async function saveProject(project: MotionProject): Promise<void> {
 
 export async function removeProject(id: string): Promise<void> {
   await (await database).delete("projects", id);
+}
+
+export async function getSetting<T>(key: string): Promise<T | undefined> {
+  return (await database).get("settings", key) as Promise<T | undefined>;
+}
+
+export async function saveSetting<T>(key: string, value: T): Promise<void> {
+  await (await database).put("settings", value, key);
 }

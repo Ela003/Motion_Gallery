@@ -68,6 +68,9 @@ a { color: inherit; }
 .theme-dark body, body.theme-dark { color: var(--ink); background: var(--page); }
 
 .app-frame { min-height: 100vh; isolation: isolate; position: relative; }
+.web-intro { position: fixed; z-index: 100; inset: 0; overflow: hidden; background: #080a10; }
+.web-intro-media { width: 100%; height: 100%; position: absolute; inset: 0; display: block; object-fit: cover; object-position: center; }
+.web-intro-enter { position: absolute; z-index: 1; right: 24px; bottom: 24px; padding: 11px 17px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; color: #fff; background: rgba(12,14,20,.6); backdrop-filter: blur(10px); cursor: pointer; }
 .ambient-canvas {
   position: fixed;
   z-index: -1;
@@ -498,6 +501,13 @@ a { color: inherit; }
 .settings-card h2 { margin: 0; font-size: 15px; }
 .settings-card > p { color: var(--muted); font-size: 11px; line-height: 1.6; }
 .settings-card-heading p { margin: 3px 0 13px; color: var(--muted); font-size: 10px; }
+.intro-media-settings { grid-column: 1 / -1; }
+.intro-media-preview { height: 190px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: #11131c; }
+.intro-media-preview video, .intro-media-preview img { width: 100%; height: 100%; object-fit: contain; }
+.intro-media-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.intro-upload-button { position: relative; overflow: hidden; }
+.intro-upload-button input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.intro-remove-button { color: var(--red); }
 .theme-options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .theme-option { display: grid; justify-items: start; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-solid); text-align: left; cursor: pointer; }
 .theme-option.selected { border-color: var(--brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 13%, transparent); }
@@ -562,6 +572,7 @@ a { color: inherit; }
   .welcome-art { right: 0; opacity: .8; }
 }
 @media (max-width: 760px) {
+  .web-intro-enter { right: 15px; bottom: 15px; }
   .topbar { height: 58px; gap: 10px; padding: 0 11px; }
   .topbar-brand { width: auto; flex: 0 0 auto; }
   .topbar-brand strong { display: none; }

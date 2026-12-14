@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Moon, Plus, Search, Sun } from "lucide-react";
+import { ImagePlus, Menu, Moon, Plus, RotateCcw, Search, Sun, Trash2 } from "lucide-react";
 import { motionKeyframes, type MotionPreset } from "./data/motions";
 import { AmbientBackground } from "./components/AmbientBackground";
 import { Dashboard, ProjectsPage } from "./components/HomePages";
 import { MotionLibrary } from "./components/MotionLibrary";
 import { NavLetterLabel, navLetterAnimations, Sidebar } from "./components/Sidebar";
 import { StudioEditor } from "./components/StudioEditor";
-import { useStudioStore } from "./store/useStudioStore";
+import { useStudioStore, type IntroSetting } from "./store/useStudioStore";
 import type { ElementKind, SectionId } from "./types";
 
 const sectionTitles: Record<SectionId, string> = {
@@ -18,8 +18,35 @@ const sectionTitles: Record<SectionId, string> = {
 };
 
 const editorSections: SectionId[] = ["text", "image", "button", "background", "icons", "shapes", "threeD", "scroll", "transitions", "timeline"];
+const defaultIntroVideo = "/assets/motion-design-studio-brand-intro.mp4";
+
+function useIntroSource(setting: IntroSetting) {
+  const [customUrl, setCustomUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (setting.kind !== "custom") { setCustomUrl(null); return; }
+    const url = URL.createObjectURL(setting.blob);
+    setCustomUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [setting]);
+  if (setting.kind === "custom") return { src: customUrl, isVideo: setting.blob.type.startsWith("video/") };
+  if (setting.kind === "default") return { src: defaultIntroVideo, isVideo: true };
+  return { src: null, isVideo: false };
+}
+
+function WebIntro({ setting, onEnter }: { setting: IntroSetting; onEnter: () => void }) {
+  const media = useIntroSource(setting);
+  return <main className="web-intro" aria-label="Website introduction">
+    {media.src && (media.isVideo
+      ? <video autoPlay className="web-intro-media" muted onEnded={onEnter} onError={onEnter} playsInline preload="auto" src={media.src} />
+      : <img alt="Motion Design Studio introduction" className="web-intro-media" src={media.src} />)}
+    {!media.isVideo && <button className="web-intro-enter" onClick={onEnter} type="button">Enter studio</button>}
+  </main>;
+}
 
 function SettingsPage() {
+  const introSetting = useStudioStore((state) => state.introSetting);
+  const setIntroSetting = useStudioStore((state) => state.setIntroSetting);
+  const introMedia = useIntroSource(introSetting);
   const theme = useStudioStore((state) => state.theme);
   const setTheme = useStudioStore((state) => state.setTheme);
   const reducedMotion = useStudioStore((state) => state.reducedMotion);
@@ -35,6 +62,15 @@ function SettingsPage() {
     <section className="settings-page">
       <header className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1>Global settings</h1><p>Set the look and motion preferences for this browser.</p></div></header>
       <div className="settings-grid-page">
+        <article className="settings-card intro-media-settings">
+          <div className="settings-card-heading"><div><h2>Website intro media</h2><p>Shown full screen when the website opens. Videos play once, then open the dashboard.</p></div></div>
+          <div className="intro-media-preview">{introMedia.src ? (introMedia.isVideo ? <video controls muted playsInline src={introMedia.src} /> : <img alt="Intro preview" src={introMedia.src} />) : <span>Intro is disabled</span>}</div>
+          <div className="intro-media-actions">
+            <label className="button button-secondary intro-upload-button"><ImagePlus size={15} />{introSetting.kind === "disabled" ? "Add image or video" : "Replace media"}<input accept="image/*,video/*" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (!file) return; void setIntroSetting({ kind: "custom", blob: file, fileName: file.name }).catch(() => window.alert("This media could not be saved on this device.")); }} type="file" /></label>
+            <button className="button button-secondary" onClick={() => void setIntroSetting({ kind: "default" })} type="button"><RotateCcw size={15} />Use default</button>
+            {introSetting.kind !== "disabled" && <button className="button button-secondary intro-remove-button" onClick={() => void setIntroSetting({ kind: "disabled" })} type="button"><Trash2 size={15} />Remove</button>}
+          </div>
+        </article>
         <article className="settings-card">
           <div className="settings-card-heading"><div><h2>Appearance</h2><p>Cloud Dancer light theme is the default.</p></div></div>
           <div className="theme-options">
@@ -76,6 +112,9 @@ function App() {
   const projects = useStudioStore((state) => state.projects);
   const activeProjectId = useStudioStore((state) => state.activeProjectId);
   const loadProjects = useStudioStore((state) => state.loadProjects);
+  const introSetting = useStudioStore((state) => state.introSetting);
+  const introSettingsLoaded = useStudioStore((state) => state.introSettingsLoaded);
+  const loadIntroSetting = useStudioStore((state) => state.loadIntroSetting);
   const saveActiveProject = useStudioStore((state) => state.saveActiveProject);
   const addElement = useStudioStore((state) => state.addElement);
   const updateElement = useStudioStore((state) => state.updateElement);
@@ -86,10 +125,12 @@ function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [projectSearch, setProjectSearch] = useState("");
+  const [introComplete, setIntroComplete] = useState(false);
   const lastTap = useRef(0);
   const lastTouchThemeToggle = useRef(0);
 
   useEffect(() => { void loadProjects(); }, [loadProjects]);
+  useEffect(() => { void loadIntroSetting(); }, [loadIntroSetting]);
   useEffect(() => {
     document.body.classList.toggle("theme-dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
@@ -143,14 +184,15 @@ function App() {
     }
   }
 
-  if (isLoading) return <div className="app-loading"><div className="loading-mark">M</div><span>Opening your studio…</span></div>;
+  if (isLoading || !introSettingsLoaded) return <div className="app-loading"><div className="loading-mark">M</div><span>Opening your studio…</span></div>;
+  if (!introComplete && introSetting.kind !== "disabled") return <WebIntro onEnter={() => setIntroComplete(true)} setting={introSetting} />;
 
   return (
     <div className="app-frame" onDoubleClick={handleDoubleClick} onTouchEnd={handleTouchEnd}>
       <style>{Object.entries(motionKeyframes).map(([name, keyframes]) => `@keyframes ${name}{${keyframes}}`).join("\n")}</style>
       <AmbientBackground forceReducedMotion={reducedMotion} settings={ambient} videoEnabled={videoBackgroundEnabled} />
       <header className="topbar">
-        <div className="topbar-brand"><span className="brand-symbol brand-image-motion"><img alt="" src="/assets/reference-artwork.png" /></span><strong>Motion<span>Design</span></strong></div>
+        <div className="topbar-brand"><span aria-label="M logo" className="brand-symbol">M</span><strong>Motion<span>Design</span></strong></div>
         <button aria-label="Toggle navigation" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} type="button"><Menu size={19} /></button>
         <div className="topbar-project">
           <span className="project-breadcrumb">Workspace</span><span className="breadcrumb-divider">/</span>
