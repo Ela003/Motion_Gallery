@@ -1,9 +1,10 @@
 import {
-  AudioLines, Box, BriefcaseBusiness, ChevronLeft, ChevronRight,
+  AudioLines, Box, BriefcaseBusiness, ChevronLeft,
   Clapperboard, Home, Image, Layers3, MousePointer2, Palette, PanelTop, Settings2,
   Shapes, Type, WandSparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import type { SectionId } from "../types";
 
 interface NavigationItem {
@@ -63,17 +64,49 @@ interface SidebarProps {
   setActive: (section: SectionId) => void;
   collapsed: boolean;
   toggleCollapsed: () => void;
+  instanceId?: string;
 }
 
-export function Sidebar({ active, setActive, collapsed, toggleCollapsed }: SidebarProps) {
+const sidebarVariants: Variants = {
+  hidden: { opacity: 1 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.035, delayChildren: 0.04 } },
+};
+const groupVariants: Variants = {
+  hidden: { opacity: 1 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.045 } },
+};
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 7 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.24, ease: "easeOut" } },
+  hover: { x: 3, transition: { duration: 0.2, ease: "easeOut" } },
+};
+const iconVariants: Record<SectionId, Variants> = {
+  dashboard: { hidden: { y: 0 }, visible: { y: 0 }, hover: { y: [0, -3, 0], transition: { duration: 0.38 } } },
+  library: { hidden: { rotate: 0 }, visible: { rotate: 0 }, hover: { rotate: [0, -7, 7, 0], transition: { duration: 0.4 } } },
+  text: { hidden: { scale: 1 }, visible: { scale: 1 }, hover: { scale: [1, 1.14, 1], transition: { duration: 0.36 } } },
+  image: { hidden: { scale: 1 }, visible: { scale: 1 }, hover: { scale: [1, 1.18, 1], transition: { duration: 0.38 } } },
+  button: { hidden: { x: 0, y: 0 }, visible: { x: 0, y: 0 }, hover: { x: [0, 2, -1, 0], y: [0, -1, 0], transition: { duration: 0.36 } } },
+  background: { hidden: { rotate: 0 }, visible: { rotate: 0 }, hover: { rotate: 8, transition: { duration: 0.28 } } },
+  icons: { hidden: { scale: 1 }, visible: { scale: 1 }, hover: { scale: 1.12, rotate: 5, transition: { duration: 0.28 } } },
+  shapes: { hidden: { rotate: 0 }, visible: { rotate: 0 }, hover: { rotate: 8, transition: { duration: 0.28 } } },
+  threeD: { hidden: { rotateY: 0 }, visible: { rotateY: 0 }, hover: { rotateY: 22, transition: { duration: 0.3 } } },
+  scroll: { hidden: { y: 0 }, visible: { y: 0 }, hover: { y: [0, -2, 2, 0], transition: { duration: 0.34 } } },
+  transitions: { hidden: { x: 0 }, visible: { x: 0 }, hover: { x: 3, transition: { duration: 0.25 } } },
+  timeline: { hidden: { scale: 1 }, visible: { scale: 1 }, hover: { scale: 1.12, transition: { duration: 0.25 } } },
+  projects: { hidden: { y: 0 }, visible: { y: 0 }, hover: { y: -2, transition: { duration: 0.25 } } },
+  settings: { hidden: { rotate: 0 }, visible: { rotate: 0 }, hover: { rotate: 24, transition: { duration: 0.32 } } },
+};
+
+export function Sidebar({ active, setActive, collapsed, toggleCollapsed, instanceId = "main" }: SidebarProps) {
+  const reduceMotion = useReducedMotion();
   return (
-    <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}>
+    <motion.aside animate="visible" className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`} initial={reduceMotion ? false : "hidden"} variants={sidebarVariants}>
       <div className="sidebar-scroll">
         {navigation.map((group) => (
-          <div className="nav-group" key={group.heading}>
-            {!collapsed && <p className="nav-heading">{group.heading}</p>}
+          <motion.div className="nav-group" key={group.heading} variants={groupVariants}>
+            <AnimatePresence initial={false}>{!collapsed && <motion.p animate={{ opacity: 1, x: 0 }} className="nav-heading" exit={{ opacity: 0, x: -6 }} initial={reduceMotion ? false : { opacity: 0, x: -6 }} transition={{ duration: reduceMotion ? 0 : 0.18 }}>{group.heading}</motion.p>}</AnimatePresence>
             {group.items.map(({ id, label, icon: Icon }) => (
-              <button
+              <motion.button
                 aria-current={active === id ? "page" : undefined}
                 aria-label={label}
                 className={`nav-item nav-letter-effect ${active === id ? "nav-item-active" : ""}`}
@@ -82,20 +115,26 @@ export function Sidebar({ active, setActive, collapsed, toggleCollapsed }: Sideb
                 onClick={() => setActive(id)}
                 title={collapsed ? label : undefined}
                 type="button"
+                variants={itemVariants}
+                whileHover={reduceMotion ? undefined : "hover"}
+                whileTap={reduceMotion ? undefined : { scale: 0.98 }}
               >
-                <Icon size={18} strokeWidth={1.8} />
-                {!collapsed && <NavLetterLabel label={label} />}
-              </button>
+                {active === id && <motion.span className="nav-active-indicator" layoutId={`sidebar-active-${instanceId}`} transition={reduceMotion ? { duration: 0 } : { duration: 0.35, ease: [0.22, 0.8, 0.22, 1] }} />}
+                <motion.span className="nav-icon-motion" variants={iconVariants[id]}><Icon size={18} strokeWidth={1.8} /></motion.span>
+                <AnimatePresence initial={false}>
+                  {!collapsed && <motion.span className="nav-label-motion" initial={reduceMotion ? false : { opacity: 0, x: -5 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -5 }} transition={{ duration: reduceMotion ? 0 : 0.18 }}><NavLetterLabel label={label} /></motion.span>}
+                </AnimatePresence>
+              </motion.button>
             ))}
-          </div>
+          </motion.div>
         ))}
       </div>
       <div className="sidebar-bottom">
-        <button aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="collapse-button" onClick={toggleCollapsed} type="button">
-          {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
-          {!collapsed && <span>Collapse menu</span>}
-        </button>
+        <motion.button aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} className="collapse-button" onClick={toggleCollapsed} type="button" whileTap={reduceMotion ? undefined : { scale: 0.97 }}>
+          <motion.span animate={{ rotate: collapsed ? 180 : 0 }} transition={{ duration: reduceMotion ? 0 : 0.35 }}><ChevronLeft size={17} /></motion.span>
+          <AnimatePresence initial={false}>{!collapsed && <motion.span animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} initial={reduceMotion ? false : { opacity: 0, x: -6 }} transition={{ duration: reduceMotion ? 0 : 0.18 }}>Collapse menu</motion.span>}</AnimatePresence>
+        </motion.button>
       </div>
-    </aside>
+    </motion.aside>
   );
 }

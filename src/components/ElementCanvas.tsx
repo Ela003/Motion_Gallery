@@ -60,7 +60,7 @@ export function ElementCanvas({ section }: ElementCanvasProps) {
               <div
                 aria-label={`${element.name}${element.locked ? ", locked" : ""}`}
                 aria-selected={isSelected}
-                className={`canvas-element ${element.kind} ${element.kind === "button" ? `button-state-${element.buttonState ?? "default"}` : ""} ${isSelected ? "element-selected" : ""}`}
+                className={`canvas-element ${element.kind} ${element.kind === "text" && element.effect === "wave" ? "letter-wave" : ""} ${element.kind === "button" ? `button-state-${element.buttonState ?? "default"}` : ""} ${isSelected ? "element-selected" : ""}`}
                 key={element.id}
                 onPointerDown={(event) => dragStart(event, element)}
                 onPointerMove={(event) => dragMove(event, element)}

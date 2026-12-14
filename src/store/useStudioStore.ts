@@ -30,7 +30,7 @@ function createElement(kind: ElementKind, count: number): StudioElement {
     fontWeight: 750, letterSpacing: 0, lineHeight: 1.1, textAlign: "center",
     shadow: 0, blur: 0, brightness: 1, contrast: 1, saturation: 1, imageFit: "contain",
     buttonState: "default",
-    effect: "fadeIn", duration: 1.4,
+    effect: kind === "text" ? "wave" : "fadeIn", duration: 1.4,
     delay: 0, locked: false, hidden: false,
   };
 }

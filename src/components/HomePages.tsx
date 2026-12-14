@@ -61,7 +61,7 @@ export function Dashboard({ setSection }: DashboardProps) {
         </div>
         <div className="welcome-art">
           <div className="art-glow" /><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-          <img alt="Mysterious figure seated among misty forest trees" className="welcome-reference-image" src="/assets/reference-artwork.png" />
+          <div aria-hidden="true" className="welcome-art-orb" />
           <div className="art-card"><Sparkles size={24} /><span>MOVE<br />WITH INTENT</span></div>
         </div>
         <div className="welcome-stats">

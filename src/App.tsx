@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImagePlus, Menu, Moon, Plus, RotateCcw, Search, Sun, Trash2 } from "lucide-react";
 import { motionKeyframes, type MotionPreset } from "./data/motions";
-import { AmbientBackground } from "./components/AmbientBackground";
 import { Dashboard, ProjectsPage } from "./components/HomePages";
 import { MotionLibrary } from "./components/MotionLibrary";
 import { NavLetterLabel, navLetterAnimations, Sidebar } from "./components/Sidebar";
 import { StudioEditor } from "./components/StudioEditor";
+import { ScrollMotionProvider, useScrollMotion } from "./components/ScrollMotion";
 import { useStudioStore, type IntroSetting } from "./store/useStudioStore";
 import type { ElementKind, SectionId } from "./types";
 
@@ -18,6 +18,7 @@ const sectionTitles: Record<SectionId, string> = {
 };
 
 const editorSections: SectionId[] = ["text", "image", "button", "background", "icons", "shapes", "threeD", "scroll", "transitions", "timeline"];
+const AmbientBackground = lazy(() => import("./components/AmbientBackground").then((module) => ({ default: module.AmbientBackground })));
 const defaultIntroVideo = "/assets/motion-design-studio-brand-intro.mp4";
 
 function useIntroSource(setting: IntroSetting) {
@@ -37,13 +38,14 @@ function WebIntro({ setting, onEnter }: { setting: IntroSetting; onEnter: () => 
   const media = useIntroSource(setting);
   return <main className="web-intro" aria-label="Website introduction">
     {media.src && (media.isVideo
-      ? <video autoPlay className="web-intro-media" muted onEnded={onEnter} onError={onEnter} playsInline preload="auto" src={media.src} />
+      ? <video aria-label="Tap to skip the intro and open the dashboard" autoPlay className="web-intro-media" muted onClick={onEnter} onEnded={onEnter} onError={onEnter} playsInline preload="auto" src={media.src} />
       : <img alt="Motion Design Studio introduction" className="web-intro-media" src={media.src} />)}
     {!media.isVideo && <button className="web-intro-enter" onClick={onEnter} type="button">Enter studio</button>}
   </main>;
 }
 
 function SettingsPage() {
+  const { settings: scrollMotion, updateSettings: updateScrollMotion, resetSettings: resetScrollMotion } = useScrollMotion();
   const introSetting = useStudioStore((state) => state.introSetting);
   const setIntroSetting = useStudioStore((state) => state.setIntroSetting);
   const introMedia = useIntroSource(introSetting);
@@ -82,6 +84,18 @@ function SettingsPage() {
         <article className="settings-card">
           <div className="settings-card-heading"><div><h2>Accessibility</h2><p>Reduce motion and continuous effects.</p></div></div>
           <label className="switch-row"><span><strong>Reduce motion</strong><small>Honor this preference across the editor.</small></span><input checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} type="checkbox" /></label>
+        </article>
+        <article className="settings-card scroll-motion-settings">
+          <div className="settings-card-heading"><div><h2>Scroll Motion Settings</h2><p>Adjust temporary motion while scrolling. Elements return to rest when scrolling stops.</p></div></div>
+          <label className="switch-row"><span><strong>Enable Scroll Shuffle</strong><small>Apply subtle motion across visible interface elements.</small></span><input checked={scrollMotion.enabled} onChange={(event) => updateScrollMotion({ enabled: event.target.checked })} type="checkbox" /></label>
+          <label className="setting-label scroll-range">Master intensity <output>{scrollMotion.intensity}% · {scrollMotion.intensity < 34 ? "Low" : scrollMotion.intensity < 68 ? "Medium" : "High"}</output><input max="100" min="0" onChange={(event) => updateScrollMotion({ intensity: Number(event.target.value) })} type="range" value={scrollMotion.intensity} /></label>
+          <label className="setting-label scroll-range">Animation speed <output>{scrollMotion.speed}%</output><input max="160" min="50" onChange={(event) => updateScrollMotion({ speed: Number(event.target.value) })} step="5" type="range" value={scrollMotion.speed} /></label>
+          <div className="scroll-motion-toggle-grid">
+            {([["text", "Text animation"], ["headings", "Heading animation"], ["buttons", "Button animation"], ["cards", "Card animation"], ["icons", "Icon animation"], ["images", "Image parallax"], ["background", "Background motion"]] as const).map(([key, label]) => <label className="switch-row" key={key}><span><strong>{label}</strong></span><input checked={scrollMotion[key]} onChange={(event) => updateScrollMotion({ [key]: event.target.checked })} type="checkbox" /></label>)}
+          </div>
+          <label className="setting-label scroll-range">Scroll direction sensitivity <output>{scrollMotion.sensitivity}%</output><input max="100" min="10" onChange={(event) => updateScrollMotion({ sensitivity: Number(event.target.value) })} type="range" value={scrollMotion.sensitivity} /></label>
+          <label className="setting-label scroll-range">Stop animation delay <output>{scrollMotion.stopDelay} ms</output><input max="250" min="180" onChange={(event) => updateScrollMotion({ stopDelay: Number(event.target.value) })} step="10" type="range" value={scrollMotion.stopDelay} /></label>
+          <button className="button button-secondary" onClick={resetScrollMotion} type="button"><RotateCcw size={15} />Reset scroll motion defaults</button>
         </article>
         {background && (
           <article className="settings-card">
@@ -128,9 +142,26 @@ function App() {
   const [introComplete, setIntroComplete] = useState(false);
   const lastTap = useRef(0);
   const lastTouchThemeToggle = useRef(0);
+  const mainContentRef = useRef<HTMLElement>(null);
 
   useEffect(() => { void loadProjects(); }, [loadProjects]);
   useEffect(() => { void loadIntroSetting(); }, [loadIntroSetting]);
+  useEffect(() => {
+    if (mainContentRef.current) mainContentRef.current.scrollTop = 0;
+  }, [activeSection]);
+  useEffect(() => {
+    const resetMainScroll = () => {
+      window.requestAnimationFrame(() => {
+        if (mainContentRef.current) mainContentRef.current.scrollTop = 0;
+      });
+    };
+    window.addEventListener("resize", resetMainScroll);
+    window.visualViewport?.addEventListener("resize", resetMainScroll);
+    return () => {
+      window.removeEventListener("resize", resetMainScroll);
+      window.visualViewport?.removeEventListener("resize", resetMainScroll);
+    };
+  }, []);
   useEffect(() => {
     document.body.classList.toggle("theme-dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
@@ -184,35 +215,44 @@ function App() {
     }
   }
 
+  function renderTopbarContents() {
+    return <>
+      <div className="topbar-brand"><span aria-label="M logo" className="brand-symbol brand-image-logo"><img alt="" src="/assets/m-logo.jpg" /></span><strong>Motion<span>Design</span></strong></div>
+      <button aria-label="Toggle navigation" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} type="button"><Menu size={19} /></button>
+      <div className="topbar-project">
+        <span className="project-breadcrumb">Workspace</span><span className="breadcrumb-divider">/</span>
+        <select aria-label="Active project" onChange={(event) => useStudioStore.getState().openProject(event.target.value)} value={activeProjectId ?? ""}>
+          {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+        </select>
+        <button aria-label="Create new project" className="small-icon-button" onClick={() => { void useStudioStore.getState().createProject(); setActiveSection("text"); }} type="button"><Plus size={16} /></button>
+      </div>
+      <div className="topbar-actions">
+        <label className="topbar-search"><Search size={16} /><input aria-label="Search projects" onChange={(event) => setProjectSearch(event.target.value)} placeholder="" value={projectSearch} />{!projectSearch && <span aria-hidden="true" className="animated-search-placeholder">{"Search projects".split("").map((letter, index) => <span key={index} style={{ animationDelay: `${index * 45}ms` }}>{letter === " " ? "\u00a0" : letter}</span>)}</span>}<span className="search-shortcut">⌘ K</span></label>
+        <button aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="theme-toggle" onClick={toggleTheme} type="button">{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
+        <button className="avatar-button" onClick={() => setActiveSection("settings")} type="button">E</button>
+      </div>
+    </>;
+  }
+
   if (isLoading || !introSettingsLoaded) return <div className="app-loading"><div className="loading-mark">M</div><span>Opening your studio…</span></div>;
   if (!introComplete && introSetting.kind !== "disabled") return <WebIntro onEnter={() => setIntroComplete(true)} setting={introSetting} />;
 
   return (
-    <div className="app-frame" onDoubleClick={handleDoubleClick} onTouchEnd={handleTouchEnd}>
+    <ScrollMotionProvider reducedMotion={reducedMotion}><div className="app-frame" onDoubleClick={handleDoubleClick} onTouchEnd={handleTouchEnd}>
       <style>{Object.entries(motionKeyframes).map(([name, keyframes]) => `@keyframes ${name}{${keyframes}}`).join("\n")}</style>
-      <AmbientBackground forceReducedMotion={reducedMotion} settings={ambient} videoEnabled={videoBackgroundEnabled} />
+      <Suspense fallback={null}><AmbientBackground forceReducedMotion={reducedMotion} settings={ambient} videoEnabled={videoBackgroundEnabled} /></Suspense>
       <header className="topbar">
-        <div className="topbar-brand"><span aria-label="M logo" className="brand-symbol">M</span><strong>Motion<span>Design</span></strong></div>
-        <button aria-label="Toggle navigation" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} type="button"><Menu size={19} /></button>
-        <div className="topbar-project">
-          <span className="project-breadcrumb">Workspace</span><span className="breadcrumb-divider">/</span>
-          <select aria-label="Active project" onChange={(event) => useStudioStore.getState().openProject(event.target.value)} value={activeProjectId ?? ""}>
-            {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-          </select>
-          <button aria-label="Create new project" className="small-icon-button" onClick={() => { void useStudioStore.getState().createProject(); setActiveSection("text"); }} type="button"><Plus size={16} /></button>
-        </div>
-        <div className="topbar-actions">
-          <label className="topbar-search"><Search size={16} /><input aria-label="Search projects" onChange={(event) => setProjectSearch(event.target.value)} placeholder="Search projects" value={projectSearch} /><span>⌘ K</span></label>
-          <button aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="theme-toggle" onClick={toggleTheme} type="button">{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
-          <button className="avatar-button" onClick={() => setActiveSection("settings")} type="button">E</button>
-        </div>
+        <div className="topbar-marquee"><div className="topbar-marquee-track">
+          <div className="topbar-content-group">{renderTopbarContents()}</div>
+          <div aria-hidden="true" className="topbar-content-group topbar-marquee-copy" inert>{renderTopbarContents()}</div>
+        </div></div>
       </header>
       {projectSearch && <div className="project-search-results">{filteredProjects.length ? filteredProjects.map((project) => <button key={project.id} onClick={() => { useStudioStore.getState().openProject(project.id); setProjectSearch(""); }} type="button">{project.name}<small>{new Date(project.updatedAt).toLocaleDateString()}</small></button>) : <span>No matching projects</span>}</div>}
 
-      <Sidebar active={activeSection} setActive={setActiveSection} collapsed={sidebarCollapsed} toggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)} />
-      {mobileMenuOpen && <div className="mobile-menu-overlay" onClick={() => setMobileMenuOpen(false)}><div className="mobile-menu-content" onClick={(event) => event.stopPropagation()}><Sidebar active={activeSection} setActive={(section) => { setActiveSection(section); setMobileMenuOpen(false); }} collapsed={false} toggleCollapsed={() => setMobileMenuOpen(false)} /></div></div>}
+      <Sidebar active={activeSection} instanceId="desktop" setActive={setActiveSection} collapsed={sidebarCollapsed} toggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)} />
+      {mobileMenuOpen && <div className="mobile-menu-overlay" onClick={() => setMobileMenuOpen(false)}><div className="mobile-menu-content" onClick={(event) => event.stopPropagation()}><Sidebar active={activeSection} instanceId="mobile" setActive={(section) => { setActiveSection(section); setMobileMenuOpen(false); }} collapsed={false} toggleCollapsed={() => setMobileMenuOpen(false)} /></div></div>}
 
-      <main className={`main-content ${sidebarCollapsed ? "main-content-wide" : ""}`}>
+      <main className={`main-content ${sidebarCollapsed ? "main-content-wide" : ""}`} ref={mainContentRef}>
         <div className="content-topline"><span>{sectionTitles[activeSection]}</span><div><span className="save-status"><i />Autosaved</span><span className="cloud-note">Saved on this device</span></div></div>
         {loadError && <div className="error-banner" role="alert">{loadError}<button onClick={() => useStudioStore.setState({ loadError: null })} type="button">Dismiss</button></div>}
         <AnimatePresence mode="wait">
@@ -232,7 +272,7 @@ function App() {
           </button>
         ))}
       </nav>
-    </div>
+    </div></ScrollMotionProvider>
   );
 }
 

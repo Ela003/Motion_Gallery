@@ -165,12 +165,21 @@ function PresetCard({ preset, onUse, onDuplicate, onDelete, custom = false }: Pr
     });
   };
 
+  function previewArtwork() {
+    if (preset.kind === "image") return <img alt="" className="preset-demo-image" draggable={false} src="/assets/reference-artwork.png" />;
+    if (preset.kind === "icon") return <img alt="" aria-hidden="true" className="preset-demo-logo" draggable={false} src="/assets/m-logo.jpg" />;
+    if (preset.kind === "word") return <span className="preset-demo-word">Motion</span>;
+    if (preset.kind === "letter") return <span className="preset-demo-letters">MOTION</span>;
+    if (preset.kind === "button") return <span className="preset-demo-button">Explore <b>↗</b></span>;
+    if (preset.kind === "card") return <span className="preset-demo-card"><i /><b>STUDIO</b><small>Motion in focus</small></span>;
+    if (preset.kind === "background") return <span className="preset-demo-abstract"><i /><b /><small /></span>;
+    return <span className="preset-demo-advanced"><i /><i /><i /></span>;
+  }
+
   return (
     <motion.article className="preset-card" layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
       <button aria-label={`Customize ${preset.name}`} className="preset-stage" onClick={onUse} type="button">
-        <div className="preset-demo" ref={replay} style={{ animation: `${preset.keyframe} 1.3s ease-in-out infinite alternate` }}>
-          <img alt="" draggable={false} src="/assets/reference-artwork.png" />
-        </div>
+        <div className={`preset-demo preset-kind-${preset.kind}`} ref={replay} style={{ animation: `${preset.keyframe} 1.3s ease-in-out infinite alternate` }}>{previewArtwork()}</div>
       </button>
       <div className="preset-content">
         <div className="preset-title-row"><div><h3>{preset.name}</h3><p>{preset.category}</p></div><code>{preset.keyframe}</code></div>
