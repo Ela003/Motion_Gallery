@@ -49,6 +49,10 @@ function WebIntro({ setting, onEnter }: { setting: IntroSetting; onEnter: () => 
   </main>;
 }
 
+function WaveLetters({ text, className = "" }: { text: string; className?: string }) {
+  return <span aria-label={text} className={`topbar-wave-letters ${className}`}>{Array.from(text).map((letter, index) => <span aria-hidden="true" key={`${letter}-${index}`} style={{ animationDelay: `${index * 45}ms` }}>{letter === " " ? "\u00a0" : letter}</span>)}</span>;
+}
+
 function SettingsPage() {
   const { settings: scrollMotion, updateSettings: updateScrollMotion, resetSettings: resetScrollMotion } = useScrollMotion();
   const introSetting = useStudioStore((state) => state.introSetting);
@@ -267,10 +271,10 @@ function App() {
 
   function renderTopbarContents() {
     return <>
-      <div className="topbar-brand"><span aria-label="M logo" className="brand-symbol brand-image-logo"><img alt="" src="/assets/m-logo.jpg" /></span><strong>Motion<span>Design</span></strong></div>
+      <div className="topbar-brand"><span aria-label="M logo" className="brand-symbol brand-image-logo"><img alt="" src="/assets/m-logo.jpg" /></span><strong><WaveLetters text="Motion" /><WaveLetters className="topbar-wave-accent" text="Design" /></strong></div>
       <button aria-label="Toggle navigation" className="mobile-menu-button" onClick={() => setMobileMenuOpen((open) => !open)} type="button"><Menu size={19} /></button>
       <div className="topbar-project">
-        <span className="project-breadcrumb">Workspace</span><span className="breadcrumb-divider">/</span>
+        <span className="project-breadcrumb"><WaveLetters text="Workspace" /></span><span className="breadcrumb-divider">/</span>
         <select aria-label="Active project" onChange={(event) => useStudioStore.getState().openProject(event.target.value)} value={activeProjectId ?? ""}>
           {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
         </select>

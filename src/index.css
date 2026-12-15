@@ -170,7 +170,13 @@ a { color: inherit; }
 @keyframes topbar-marquee { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 .topbar-brand { width: 218px; flex: 0 0 218px; display: flex; align-items: center; gap: 10px; }
 .topbar-brand strong { font-size: 15px; letter-spacing: -.3px; }
-.topbar-brand strong span { color: var(--brand); }
+.topbar-brand strong { display: inline-flex; align-items: center; gap: 3px; }
+.topbar-brand strong .topbar-wave-accent { color: var(--brand); }
+.topbar-wave-letters { display: inline-flex; white-space: pre; }
+.topbar-wave-letters > span { display: inline-block; animation: topbar-letter-dance 1.25s ease-in-out infinite; }
+.topbar-brand .brand-symbol { animation: topbar-logo-dance 2.2s ease-in-out infinite; transform-style: preserve-3d; }
+.topbar-project select { animation: topbar-select-dance 1.8s ease-in-out infinite; transform-origin: center; }
+.avatar-button { animation: topbar-avatar-dance 1.25s ease-in-out infinite; }
 .brand-symbol, .loading-mark {
   width: 34px;
   height: 34px;
@@ -381,6 +387,7 @@ a { color: inherit; }
   background: linear-gradient(112deg, color-mix(in srgb, var(--panel-solid) 95%, transparent), color-mix(in srgb, var(--brand-soft) 64%, var(--panel-solid)));
   box-shadow: var(--shadow);
 }
+.welcome-panel::before { content: ""; position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: linear-gradient(115deg, color-mix(in srgb, var(--brand) 30%, transparent), color-mix(in srgb, var(--brand-2) 28%, transparent), color-mix(in srgb, var(--brand) 24%, transparent)); opacity: .2; mix-blend-mode: soft-light; pointer-events: none; animation: welcome-panel-color-cycle 8s ease-in-out infinite alternate; }
 .welcome-copy { position: relative; z-index: 2; max-width: 670px; padding: 35px 36px 62px; }
 .welcome-copy h1 { max-width: 580px; margin: 6px 0 11px; font-size: clamp(36px, 5vw, 59px); line-height: 1.02; letter-spacing: -2.6px; }
 .welcome-copy h1 .welcome-highlight { color: var(--brand); }
@@ -703,8 +710,13 @@ a { color: inherit; }
 @keyframes cardFloat { 0%, 100% { transform: rotate(-8deg) translateY(3px); } 50% { transform: rotate(-4deg) translateY(-8px); } }
 @keyframes loadingPulse { to { transform: scale(1.08); } }
 @keyframes nav-letter-shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-2px) rotate(-5deg); } 75% { transform: translateX(2px) rotate(5deg); } }
+@keyframes topbar-letter-dance { 0%, 100% { transform: translateY(0) rotateX(0); } 35% { transform: translateY(-3px) rotateX(14deg); } 65% { transform: translateY(1px) rotateX(-6deg); } }
+@keyframes topbar-logo-dance { 0%, 100% { transform: perspective(180px) rotateY(0) rotateZ(0); } 35% { transform: perspective(180px) rotateY(12deg) rotateZ(-3deg); } 70% { transform: perspective(180px) rotateY(-8deg) rotateZ(2deg); } }
+@keyframes topbar-select-dance { 0%, 100% { transform: translateY(0) rotateY(0); } 35% { transform: translateY(-2px) rotateY(2deg); } 70% { transform: translateY(1px) rotateY(-1.5deg); } }
+@keyframes topbar-avatar-dance { 0%, 100% { transform: translateY(0) rotateY(0); } 35% { transform: translateY(-3px) rotateY(25deg); } 70% { transform: translateY(1px) rotateY(-12deg); } }
 @keyframes dashboard-page-shake { 0%, 100% { translate: 0 0; rotate: z 0deg; } 15%, 45%, 75% { translate: -2px 0; rotate: z -.25deg; } 30%, 60%, 90% { translate: 2px 0; rotate: z .25deg; } }
 @keyframes dashboard-page-3d-loop { 0%, 100% { transform: perspective(1400px) rotateX(0) rotateY(0); } 25% { transform: perspective(1400px) rotateX(.7deg) rotateY(2.2deg); } 50% { transform: perspective(1400px) rotateX(0) rotateY(0); } 75% { transform: perspective(1400px) rotateX(-.7deg) rotateY(-2.2deg); } }
+@keyframes welcome-panel-color-cycle { from { filter: hue-rotate(0deg) saturate(1); opacity: .14; } to { filter: hue-rotate(38deg) saturate(1.2); opacity: .28; } }
 @keyframes nav-letter-wave { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 70% { transform: translateY(1px); } }
 @keyframes nav-letter-glitch { 0%, 100% { transform: translate(0); text-shadow: none; } 30% { transform: translate(-2px, 1px); text-shadow: 2px 0 #f05b8d; } 65% { transform: translate(2px, -1px); text-shadow: -2px 0 #61d9eb; } }
 @keyframes nav-letter-neon { 0%, 100% { text-shadow: 0 0 0 transparent; } 45%, 70% { text-shadow: 0 0 5px currentColor, 0 0 11px currentColor; } }
@@ -719,13 +731,15 @@ a { color: inherit; }
 }
 .force-reduced-motion .center-reveal-word, .force-reduced-motion .page-heading p:not(.eyebrow), .force-reduced-motion .welcome-copy > p:not(.eyebrow), .force-reduced-motion .page-content .recent-grid > *, .force-reduced-motion .page-content .quick-motion-grid > *, .force-reduced-motion .page-content .preset-grid > .preset-card, .force-reduced-motion .page-content .project-grid > .project-card, .force-reduced-motion .page-content .settings-grid-page > *, .force-reduced-motion .page-content .editor-layout > *, .force-reduced-motion .page-content .canvas-shell, .force-reduced-motion .page-content .three-card, .force-reduced-motion .page-content .timeline, .force-reduced-motion .page-content button, .force-reduced-motion .page-content .button, .force-reduced-motion .page-content .welcome-art, .force-reduced-motion .page-content .preset-demo-image, .force-reduced-motion .page-content .project-thumb { animation: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; translate: none !important; scale: none !important; transform: none !important; }
 .force-reduced-motion .welcome-panel { animation: none !important; }
+.force-reduced-motion .welcome-panel::before { animation: none !important; }
 .force-reduced-motion .sidebar-scroll { transform: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
   .center-reveal-word, .page-content .page-heading p:not(.eyebrow), .page-content .welcome-copy > p:not(.eyebrow), .page-content .recent-grid > *, .page-content .quick-motion-grid > *, .page-content .preset-grid > .preset-card, .page-content .project-grid > .project-card, .page-content .settings-grid-page > *, .page-content .editor-layout > *, .page-content .canvas-shell, .page-content .three-card, .page-content .timeline, .page-content button, .page-content .button, .page-content .welcome-art, .page-content .preset-demo-image, .page-content .project-thumb { animation: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; translate: none !important; scale: none !important; transform: none !important; }
-  .topbar-marquee-track, .animated-search-placeholder > span { animation: none !important; }
+  .topbar-marquee-track, .animated-search-placeholder > span, .topbar-wave-letters > span, .topbar-brand .brand-symbol, .topbar-project select, .avatar-button { animation: none !important; }
   .motion-card *, .preset-demo, .art-card, .art-orbit, .ambient-atmosphere::before, .ambient-atmosphere::after, .button-primary { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .welcome-panel { animation: none !important; }
+  .welcome-panel::before { animation: none !important; }
   .dashboard-page { animation: none !important; }
   .sidebar-scroll { transform: none !important; transition: none !important; }
   .nav-letter-effect:is(:hover, :focus-visible, :active) .nav-letter { animation-duration: .01ms !important; }
