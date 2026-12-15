@@ -238,13 +238,51 @@ export function HangingNameTag() {
     tagGroup.add(tagEyelet);
 
     let ropeLength = baseLength;
+    const tagHalfWidth = tagWidth / 2 + 0.055;
+    const tagHalfHeight = tagHeight / 2 + 0.055;
+    const getSafeSwingLimit = () => {
+      camera.updateMatrixWorld(true);
+      const viewportWidth = Math.max(1, document.documentElement.clientWidth);
+      const safeInset = Math.max(18, Math.min(30, viewportWidth * 0.045));
+      const fits = (angle: number) => {
+        for (const direction of [-1, 1]) {
+          for (const xSign of [-1, 1]) {
+            for (const ySign of [-1, 1]) {
+              const corner = new THREE.Vector3(
+                xSign * tagHalfWidth,
+                tagGroup.position.y + ySign * tagHalfHeight,
+                0,
+              ).applyAxisAngle(new THREE.Vector3(0, 0, 1), angle * direction).add(pivot.position).project(camera);
+              const screenX = (corner.x + 1) * viewportWidth / 2;
+              if (screenX < safeInset || screenX > viewportWidth - safeInset) return false;
+            }
+          }
+        }
+        return true;
+      };
+      let low = 0;
+      let high = THREE.MathUtils.degToRad(50);
+      for (let iteration = 0; iteration < 18; iteration++) {
+        const middle = (low + high) / 2;
+        if (fits(middle)) low = middle;
+        else high = middle;
+      }
+      const requested = viewportWidth <= 480 ? 12 : viewportWidth <= 1024 ? 18 : 25;
+      return Math.min(low, THREE.MathUtils.degToRad(requested));
+    };
+    let maxSafeAngle = getSafeSwingLimit();
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 260 ? 1 : 1.35));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.15));
       renderer.setSize(width, height, false);
+      maxSafeAngle = getSafeSwingLimit();
+      if (Math.abs(swingRef.current.angle) > maxSafeAngle) {
+        swingRef.current.angle = Math.sign(swingRef.current.angle) * maxSafeAngle;
+        swingRef.current.velocity *= 0.55;
+      }
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
@@ -302,7 +340,7 @@ export function HangingNameTag() {
       tagGroup.position.y = -ropeLength * ropeRatio - 0.93 * ropeRatio;
       tagMaterial.envMapIntensity = current.metal;
       if (displayMode === "visible") {
-        const maxAngle = THREE.MathUtils.degToRad(current.angle);
+        const maxAngle = Math.min(THREE.MathUtils.degToRad(current.angle), maxSafeAngle);
         const speed = current.speed;
         const gravity = current.gravity / Math.max(0.75, current.length);
         const continuousDrive = 0.52 * Math.sin(elapsed * 2.35);

@@ -160,7 +160,7 @@ a { color: inherit; }
   backdrop-filter: blur(18px);
 }
 .topbar-marquee { width: 100%; height: 100%; overflow: hidden; }
-.topbar-tag-slot, .topbar-tag-loading { width: 300px; height: min(560px, 78vh); position: fixed; z-index: 9999; top: 0; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.topbar-tag-slot, .topbar-tag-loading { width: 100vw; max-width: 100vw; height: min(560px, 78vh); position: fixed; z-index: 9999; top: 0; left: 50%; transform: translateX(-50%); overflow: visible; pointer-events: none; }
 .topbar-tag-slot .hanging-tag-widget { width: 100%; height: 100%; position: relative; inset: auto; transform: none; pointer-events: none; }
 .topbar-tag-slot .hanging-tag-scene, .topbar-tag-slot .hanging-tag-scene canvas { pointer-events: none; }
 .topbar-tag-slot .hanging-settings-button, .topbar-tag-slot .hanging-controls { display: none; }
@@ -745,7 +745,7 @@ a { color: inherit; }
   .topbar-content-group { width: 100%; flex: 1 0 100%; gap: 10px; padding: 0 11px; }
   .topbar-marquee-copy { display: none; }
   .topbar { height: 58px; gap: 10px; padding: 0; }
-  .topbar-tag-slot, .topbar-tag-loading { width: 240px; height: min(470px, 70vh); }
+  .topbar-tag-slot, .topbar-tag-loading { width: 100vw; max-width: 100vw; height: min(470px, 70vh); }
   .topbar-brand { width: auto; flex: 0 0 auto; }
   .topbar-brand strong { display: none; }
   .mobile-menu-button { display: grid; }
