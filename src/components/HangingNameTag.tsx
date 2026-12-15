@@ -434,10 +434,11 @@ export function HangingNameTag() {
         const projected = tagGroup.localToWorld(new THREE.Vector3(x, y, 0)).project(camera);
         return { x: rect.left + (projected.x + 1) * rect.width / 2, y: rect.top + (1 - projected.y) * rect.height / 2 };
       });
-      const withinBadge = event.clientX >= Math.min(...tagCorners.map((point) => point.x)) - 8
-        && event.clientX <= Math.max(...tagCorners.map((point) => point.x)) + 8
-        && event.clientY >= Math.min(...tagCorners.map((point) => point.y)) - 8
-        && event.clientY <= Math.max(...tagCorners.map((point) => point.y)) + 8;
+      const badgeHitPadding = 24;
+      const withinBadge = event.clientX >= Math.min(...tagCorners.map((point) => point.x)) - badgeHitPadding
+        && event.clientX <= Math.max(...tagCorners.map((point) => point.x)) + badgeHitPadding
+        && event.clientY >= Math.min(...tagCorners.map((point) => point.y)) - badgeHitPadding
+        && event.clientY <= Math.max(...tagCorners.map((point) => point.y)) + badgeHitPadding;
       const projectWorldPoint = (point: THREE.Vector3) => {
         const projected = point.project(camera);
         return { x: rect.left + (projected.x + 1) * rect.width / 2, y: rect.top + (1 - projected.y) * rect.height / 2 };
@@ -448,7 +449,7 @@ export function HangingNameTag() {
       const lengthSquared = dx * dx + dy * dy || 1;
       const t = THREE.MathUtils.clamp(((event.clientX - ropeStart.x) * dx + (event.clientY - ropeStart.y) * dy) / lengthSquared, 0, 1);
       const distance = Math.hypot(event.clientX - (ropeStart.x + t * dx), event.clientY - (ropeStart.y + t * dy));
-      return withinBadge || distance <= 14;
+      return withinBadge || distance <= 30;
     };
     let previousCursor: string | null = null;
     const onDocumentPointerMove = (event: PointerEvent) => {
