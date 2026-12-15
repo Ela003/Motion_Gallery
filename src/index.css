@@ -177,6 +177,7 @@ a { color: inherit; }
 .topbar-brand .brand-symbol { animation: topbar-logo-dance 2.2s ease-in-out infinite; transform-style: preserve-3d; }
 .topbar-project select { animation: topbar-select-dance 1.8s ease-in-out infinite; transform-origin: center; }
 .avatar-button { animation: topbar-avatar-dance 1.25s ease-in-out infinite; }
+h1 { transform-origin: center; animation: morphing-heading-text 5s ease-in-out infinite; }
 .brand-symbol, .loading-mark {
   width: 34px;
   height: 34px;
@@ -261,6 +262,7 @@ a { color: inherit; }
 .nav-group-reveal-bar { height: 2px; position: absolute; z-index: 2; top: 0; left: 0; right: 0; transform-origin: left center; border-radius: 999px; background: linear-gradient(90deg, #9b6cff, #5b8cff 58%, #42e4ff); box-shadow: 0 0 10px rgba(137,104,255,.52), 0 0 16px rgba(66,228,255,.28); pointer-events: none; }
 .nav-group-content { position: relative; }
 .nav-heading { margin: 0 0 7px 10px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+.sidebar-heading-morph-letter { display: inline-block; transform-origin: center bottom; animation: sidebar-heading-morph 2.1s ease-in-out infinite; }
 .nav-item {
   width: 100%;
   min-height: 40px;
@@ -714,6 +716,8 @@ a { color: inherit; }
 @keyframes topbar-logo-dance { 0%, 100% { transform: perspective(180px) rotateY(0) rotateZ(0); } 35% { transform: perspective(180px) rotateY(12deg) rotateZ(-3deg); } 70% { transform: perspective(180px) rotateY(-8deg) rotateZ(2deg); } }
 @keyframes topbar-select-dance { 0%, 100% { transform: translateY(0) rotateY(0); } 35% { transform: translateY(-2px) rotateY(2deg); } 70% { transform: translateY(1px) rotateY(-1.5deg); } }
 @keyframes topbar-avatar-dance { 0%, 100% { transform: translateY(0) rotateY(0); } 35% { transform: translateY(-3px) rotateY(25deg); } 70% { transform: translateY(1px) rotateY(-12deg); } }
+@keyframes morphing-heading-text { 0%, 100% { transform: perspective(1000px) rotateY(0) scaleX(1); filter: none; } 50% { transform: perspective(1000px) rotateY(1.5deg) scaleX(1.012); filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--brand) 18%, transparent)); } }
+@keyframes sidebar-heading-morph { 0%, 75%, 100% { transform: translateY(0) rotateX(0); color: var(--muted); } 35% { transform: translateY(-2px) rotateX(22deg); color: var(--brand); } }
 @keyframes dashboard-page-shake { 0%, 100% { translate: 0 0; rotate: z 0deg; } 15%, 45%, 75% { translate: -2px 0; rotate: z -.25deg; } 30%, 60%, 90% { translate: 2px 0; rotate: z .25deg; } }
 @keyframes dashboard-page-3d-loop { 0%, 100% { transform: perspective(1400px) rotateX(0) rotateY(0); } 25% { transform: perspective(1400px) rotateX(.7deg) rotateY(2.2deg); } 50% { transform: perspective(1400px) rotateX(0) rotateY(0); } 75% { transform: perspective(1400px) rotateX(-.7deg) rotateY(-2.2deg); } }
 @keyframes welcome-panel-color-cycle { from { filter: hue-rotate(0deg) saturate(1); opacity: .14; } to { filter: hue-rotate(38deg) saturate(1.2); opacity: .28; } }
@@ -733,6 +737,7 @@ a { color: inherit; }
 .force-reduced-motion .welcome-panel { animation: none !important; }
 .force-reduced-motion .welcome-panel::before { animation: none !important; }
 .force-reduced-motion .sidebar-scroll { transform: none !important; transition: none !important; }
+.force-reduced-motion h1 { animation: none !important; transform: none !important; filter: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
   .center-reveal-word, .page-content .page-heading p:not(.eyebrow), .page-content .welcome-copy > p:not(.eyebrow), .page-content .recent-grid > *, .page-content .quick-motion-grid > *, .page-content .preset-grid > .preset-card, .page-content .project-grid > .project-card, .page-content .settings-grid-page > *, .page-content .editor-layout > *, .page-content .canvas-shell, .page-content .three-card, .page-content .timeline, .page-content button, .page-content .button, .page-content .welcome-art, .page-content .preset-demo-image, .page-content .project-thumb { animation: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; translate: none !important; scale: none !important; transform: none !important; }
@@ -742,6 +747,8 @@ a { color: inherit; }
   .welcome-panel::before { animation: none !important; }
   .dashboard-page { animation: none !important; }
   .sidebar-scroll { transform: none !important; transition: none !important; }
+  .sidebar-heading-morph-letter { animation: none !important; }
+  h1 { animation: none !important; transform: none !important; filter: none !important; }
   .nav-letter-effect:is(:hover, :focus-visible, :active) .nav-letter { animation-duration: .01ms !important; }
 }
 

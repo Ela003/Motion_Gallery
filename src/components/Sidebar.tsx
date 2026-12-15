@@ -36,6 +36,10 @@ export function NavLetterLabel({ label }: { label: string }) {
   );
 }
 
+function MorphingSidebarHeading({ label }: { label: string }) {
+  return <>{Array.from(label).map((letter, index) => <span className="sidebar-heading-morph-letter" key={`${letter}-${index}`} style={{ animationDelay: `${index * 48}ms` }}>{letter === " " ? "\u00a0" : letter}</span>)}</>;
+}
+
 const navigation: { heading: string; items: NavigationItem[] }[] = [
   { heading: "Workspace", items: [
     { id: "dashboard", label: "Dashboard", icon: Home },
@@ -118,7 +122,7 @@ export function Sidebar({ active, setActive, collapsed, toggleCollapsed, instanc
           <motion.div className="nav-group" key={group.heading} variants={groupVariants}>
             {!reduceMotion && <motion.span aria-hidden="true" className="nav-group-reveal-bar" initial="hidden" variants={groupBarVariants} />}
             <motion.div className="nav-group-content" variants={groupContentVariants}>
-              <AnimatePresence initial={false}>{!collapsed && <motion.p className="nav-heading" exit={{ opacity: 0, x: -6 }} variants={groupLabelVariants}>{group.heading}</motion.p>}</AnimatePresence>
+              <AnimatePresence initial={false}>{!collapsed && <motion.p className="nav-heading" exit={{ opacity: 0, x: -6 }} variants={groupLabelVariants}><MorphingSidebarHeading label={group.heading} /></motion.p>}</AnimatePresence>
               {group.items.map(({ id, label, icon: Icon }) => (
               <motion.button
                 aria-current={active === id ? "page" : undefined}

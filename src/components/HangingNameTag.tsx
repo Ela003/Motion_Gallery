@@ -421,9 +421,34 @@ export function HangingNameTag() {
     const hitTargets: THREE.Object3D[] = [ropeGroup, knot, connector, tagGroup];
     const hitTest = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
       pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+      scene.updateMatrixWorld(true);
+      camera.updateMatrixWorld(true);
       raycaster.setFromCamera(pointer, camera);
-      return raycaster.intersectObjects(hitTargets, true).length > 0;
+      if (raycaster.intersectObjects(hitTargets, true).length > 0) return true;
+
+      const tagCorners = [
+        [-0.5, -0.56], [0.5, -0.56], [0.5, 0.56], [-0.5, 0.56],
+      ].map(([x, y]) => {
+        const projected = tagGroup.localToWorld(new THREE.Vector3(x, y, 0)).project(camera);
+        return { x: rect.left + (projected.x + 1) * rect.width / 2, y: rect.top + (1 - projected.y) * rect.height / 2 };
+      });
+      const withinBadge = event.clientX >= Math.min(...tagCorners.map((point) => point.x)) - 8
+        && event.clientX <= Math.max(...tagCorners.map((point) => point.x)) + 8
+        && event.clientY >= Math.min(...tagCorners.map((point) => point.y)) - 8
+        && event.clientY <= Math.max(...tagCorners.map((point) => point.y)) + 8;
+      const projectWorldPoint = (point: THREE.Vector3) => {
+        const projected = point.project(camera);
+        return { x: rect.left + (projected.x + 1) * rect.width / 2, y: rect.top + (1 - projected.y) * rect.height / 2 };
+      };
+      const ropeStart = projectWorldPoint(pivot.getWorldPosition(new THREE.Vector3()));
+      const ropeEnd = projectWorldPoint(connector.getWorldPosition(new THREE.Vector3()));
+      const dx = ropeEnd.x - ropeStart.x, dy = ropeEnd.y - ropeStart.y;
+      const lengthSquared = dx * dx + dy * dy || 1;
+      const t = THREE.MathUtils.clamp(((event.clientX - ropeStart.x) * dx + (event.clientY - ropeStart.y) * dy) / lengthSquared, 0, 1);
+      const distance = Math.hypot(event.clientX - (ropeStart.x + t * dx), event.clientY - (ropeStart.y + t * dy));
+      return withinBadge || distance <= 14;
     };
     let previousCursor: string | null = null;
     const onDocumentPointerMove = (event: PointerEvent) => {
