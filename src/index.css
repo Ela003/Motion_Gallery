@@ -249,7 +249,8 @@ a { color: inherit; }
   transition: width .35s cubic-bezier(.22,.8,.22,1);
 }
 .sidebar-collapsed { width: 76px; }
-.sidebar-scroll { flex: 1; overflow: auto; overflow-x: hidden; padding: 17px 12px; }
+.sidebar-scroll { flex: 1; overflow: auto; overflow-x: hidden; padding: 17px 12px; transform-origin: left center; transform-style: preserve-3d; transition: transform 420ms cubic-bezier(.2,.7,.2,1); }
+.sidebar-scroll:hover, .sidebar-scroll:focus-within { transform: perspective(1100px) rotateY(-1.4deg) rotateX(.25deg); }
 .nav-group { position: relative; margin: 0 0 17px; }
 .nav-group-reveal-bar { height: 2px; position: absolute; z-index: 2; top: 0; left: 0; right: 0; transform-origin: left center; border-radius: 999px; background: linear-gradient(90deg, #9b6cff, #5b8cff 58%, #42e4ff); box-shadow: 0 0 10px rgba(137,104,255,.52), 0 0 16px rgba(66,228,255,.28); pointer-events: none; }
 .nav-group-content { position: relative; }
@@ -368,6 +369,7 @@ a { color: inherit; }
 .error-banner button { border: 0; color: inherit; background: transparent; cursor: pointer; }
 
 /* dashboard */
+.dashboard-page { transform-origin: 50% 15%; transform-style: preserve-3d; animation: dashboard-page-shake 720ms cubic-bezier(.36,.07,.19,.97) 1 both, dashboard-page-3d-loop 10s ease-in-out 5s infinite; }
 .welcome-panel {
   min-height: 310px;
   position: relative;
@@ -701,6 +703,8 @@ a { color: inherit; }
 @keyframes cardFloat { 0%, 100% { transform: rotate(-8deg) translateY(3px); } 50% { transform: rotate(-4deg) translateY(-8px); } }
 @keyframes loadingPulse { to { transform: scale(1.08); } }
 @keyframes nav-letter-shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-2px) rotate(-5deg); } 75% { transform: translateX(2px) rotate(5deg); } }
+@keyframes dashboard-page-shake { 0%, 100% { translate: 0 0; rotate: z 0deg; } 15%, 45%, 75% { translate: -2px 0; rotate: z -.25deg; } 30%, 60%, 90% { translate: 2px 0; rotate: z .25deg; } }
+@keyframes dashboard-page-3d-loop { 0%, 100% { transform: perspective(1400px) rotateX(0) rotateY(0); } 25% { transform: perspective(1400px) rotateX(.7deg) rotateY(2.2deg); } 50% { transform: perspective(1400px) rotateX(0) rotateY(0); } 75% { transform: perspective(1400px) rotateX(-.7deg) rotateY(-2.2deg); } }
 @keyframes nav-letter-wave { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 70% { transform: translateY(1px); } }
 @keyframes nav-letter-glitch { 0%, 100% { transform: translate(0); text-shadow: none; } 30% { transform: translate(-2px, 1px); text-shadow: 2px 0 #f05b8d; } 65% { transform: translate(2px, -1px); text-shadow: -2px 0 #61d9eb; } }
 @keyframes nav-letter-neon { 0%, 100% { text-shadow: 0 0 0 transparent; } 45%, 70% { text-shadow: 0 0 5px currentColor, 0 0 11px currentColor; } }
@@ -715,12 +719,15 @@ a { color: inherit; }
 }
 .force-reduced-motion .center-reveal-word, .force-reduced-motion .page-heading p:not(.eyebrow), .force-reduced-motion .welcome-copy > p:not(.eyebrow), .force-reduced-motion .page-content .recent-grid > *, .force-reduced-motion .page-content .quick-motion-grid > *, .force-reduced-motion .page-content .preset-grid > .preset-card, .force-reduced-motion .page-content .project-grid > .project-card, .force-reduced-motion .page-content .settings-grid-page > *, .force-reduced-motion .page-content .editor-layout > *, .force-reduced-motion .page-content .canvas-shell, .force-reduced-motion .page-content .three-card, .force-reduced-motion .page-content .timeline, .force-reduced-motion .page-content button, .force-reduced-motion .page-content .button, .force-reduced-motion .page-content .welcome-art, .force-reduced-motion .page-content .preset-demo-image, .force-reduced-motion .page-content .project-thumb { animation: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; translate: none !important; scale: none !important; transform: none !important; }
 .force-reduced-motion .welcome-panel { animation: none !important; }
+.force-reduced-motion .sidebar-scroll { transform: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
   .center-reveal-word, .page-content .page-heading p:not(.eyebrow), .page-content .welcome-copy > p:not(.eyebrow), .page-content .recent-grid > *, .page-content .quick-motion-grid > *, .page-content .preset-grid > .preset-card, .page-content .project-grid > .project-card, .page-content .settings-grid-page > *, .page-content .editor-layout > *, .page-content .canvas-shell, .page-content .three-card, .page-content .timeline, .page-content button, .page-content .button, .page-content .welcome-art, .page-content .preset-demo-image, .page-content .project-thumb { animation: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; translate: none !important; scale: none !important; transform: none !important; }
   .topbar-marquee-track, .animated-search-placeholder > span { animation: none !important; }
   .motion-card *, .preset-demo, .art-card, .art-orbit, .ambient-atmosphere::before, .ambient-atmosphere::after, .button-primary { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .welcome-panel { animation: none !important; }
+  .dashboard-page { animation: none !important; }
+  .sidebar-scroll { transform: none !important; transition: none !important; }
   .nav-letter-effect:is(:hover, :focus-visible, :active) .nav-letter { animation-duration: .01ms !important; }
 }
 

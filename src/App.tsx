@@ -10,6 +10,7 @@ import { StudioEditor } from "./components/StudioEditor";
 import { CenterReveal, CenterRevealWords } from "./components/CenterReveal";
 import { ScrollMotionProvider, useScrollMotion } from "./components/ScrollMotion";
 import { useStudioStore, type IntroSetting } from "./store/useStudioStore";
+import { useHangingTagStore } from "./store/useHangingTagStore";
 import type { ElementKind, SectionId } from "./types";
 
 const sectionTitles: Record<SectionId, string> = {
@@ -64,6 +65,13 @@ function SettingsPage() {
   const project = useStudioStore((state) => state.projects.find((item) => item.id === state.activeProjectId));
   const updateBackground = useStudioStore((state) => state.updateBackground);
   const background = project?.background;
+  const hangingTagExists = useHangingTagStore((state) => state.exists);
+  const hangingTagName = useHangingTagStore((state) => state.name);
+  const createHangingTag = useHangingTagStore((state) => state.createTag);
+  const updateHangingTagName = useHangingTagStore((state) => state.updateName);
+  const deleteHangingTag = useHangingTagStore((state) => state.deleteTag);
+  const [hangingTagDraft, setHangingTagDraft] = useState(hangingTagName);
+  useEffect(() => setHangingTagDraft(hangingTagName), [hangingTagName]);
   return (
     <section className="settings-page">
       <header className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1><CenterRevealWords text="Global settings" /></h1><p>Set the look and motion preferences for this browser.</p></div></header>
@@ -76,6 +84,17 @@ function SettingsPage() {
             <button className="button button-secondary" onClick={() => void setIntroSetting({ kind: "default" })} type="button"><RotateCcw size={15} />Use default</button>
             {introSetting.kind !== "disabled" && <button className="button button-secondary intro-remove-button" onClick={() => void setIntroSetting({ kind: "disabled" })} type="button"><Trash2 size={15} />Remove</button>}
           </div>
+        </article>
+        <article className="settings-card">
+          <div className="settings-card-heading"><div><h2>Hanging name tag</h2><p>Create, rename, or remove the floating badge.</p></div></div>
+          <p className="hint-text">Status: {hangingTagExists ? "Active" : "Deleted"}{hangingTagExists ? ` · Current name: ${hangingTagName}` : ""}</p>
+          {hangingTagExists ? <>
+            <label className="setting-label">Badge name<input maxLength={22} onChange={(event) => setHangingTagDraft(event.target.value)} value={hangingTagDraft} /></label>
+            <div className="intro-media-actions">
+              <button className="button button-primary" disabled={!hangingTagDraft.trim() || hangingTagDraft.trim() === hangingTagName} onClick={() => updateHangingTagName(hangingTagDraft)} type="button">Save name</button>
+              <button className="button button-secondary intro-remove-button" onClick={deleteHangingTag} type="button"><Trash2 size={15} />Delete tag</button>
+            </div>
+          </> : <button className="button button-primary" onClick={() => { createHangingTag("ELA"); setHangingTagDraft("ELA"); }} type="button"><Plus size={15} />Create tag</button>}
         </article>
         <article className="settings-card">
           <div className="settings-card-heading"><div><h2>Appearance</h2><p>Cloud Dancer light theme is the default.</p></div></div>

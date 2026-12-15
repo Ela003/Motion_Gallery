@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw, Settings2 } from "lucide-react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { useHangingTagStore } from "../store/useHangingTagStore";
 
 interface TagSettings {
   speed: number;
@@ -94,6 +95,14 @@ function roundedTagShape(width: number, height: number, radius: number) {
 
 export function HangingNameTag() {
   const hostRef = useRef<HTMLDivElement>(null);
+  const tagName = useHangingTagStore((state) => state.name);
+  const tagExists = useHangingTagStore((state) => state.exists);
+  const tagNameRef = useRef(tagName);
+  const tagExistsRef = useRef(tagExists);
+  const refreshNameRef = useRef<((name: string) => void) | null>(null);
+  const visibilityRef = useRef<((visible: boolean) => void) | null>(null);
+  tagNameRef.current = tagName;
+  tagExistsRef.current = tagExists;
   const settingsRef = useRef(initialSettings);
   const swingRef = useRef({ angle: 0, velocity: 0, kick: 0, hover: false, dragging: false, pointerX: 0, lastDelta: 0, moved: false });
   const [settings, setSettings] = useState(initialSettings);
@@ -108,6 +117,9 @@ export function HangingNameTag() {
       return next;
     });
   }, []);
+
+  useEffect(() => { refreshNameRef.current?.(tagName); }, [tagName]);
+  useEffect(() => { visibilityRef.current?.(tagExists); }, [tagExists]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -228,7 +240,7 @@ export function HangingNameTag() {
     tagPlate.castShadow = true;
     tagPlate.receiveShadow = true;
     tagGroup.add(tagPlate);
-    const faceTexture = makeNameTexture("ELA");
+    const faceTexture = makeNameTexture(tagNameRef.current);
     const faceMaterial = new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, toneMapped: false, side: THREE.DoubleSide });
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.88), faceMaterial);
     face.position.z = tagDepth / 2 + 0.055;
@@ -291,7 +303,7 @@ export function HangingNameTag() {
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     type DisplayMode = "visible" | "pulling" | "hidden" | "returning";
-    let displayMode: DisplayMode = "visible";
+    let displayMode: DisplayMode = tagExistsRef.current ? "visible" : "hidden";
     let clickCount = 0;
     let transitionStarted = 0;
     const transitionDuration = 1500;
@@ -366,6 +378,26 @@ export function HangingNameTag() {
       frame = window.requestAnimationFrame(tick);
     };
     const stop = () => { running = false; window.cancelAnimationFrame(frame); };
+    refreshNameRef.current = (name) => {
+      const nextTexture = makeNameTexture(name);
+      if (!nextTexture) return;
+      faceMaterial.map?.dispose();
+      faceMaterial.map = nextTexture;
+      faceMaterial.needsUpdate = true;
+      renderer.render(scene, camera);
+    };
+    visibilityRef.current = (visible) => {
+      clickCount = 0;
+      sceneParts.forEach((part) => { part.visible = visible; });
+      if (visible) {
+        displayMode = "visible";
+        start();
+      } else {
+        displayMode = "hidden";
+        stop();
+        renderer.render(scene, camera);
+      }
+    };
     const beginPullUp = () => {
       if (displayMode !== "visible") return;
       clickCount = 0;
@@ -383,7 +415,9 @@ export function HangingNameTag() {
       sceneParts.forEach((part) => { part.visible = true; });
       start();
     };
+    sceneParts.forEach((part) => { part.visible = tagExistsRef.current; });
     renderer.render(scene, camera);
+    if (tagExistsRef.current) start();
     const hitTargets: THREE.Object3D[] = [ropeGroup, knot, connector, tagGroup];
     const hitTest = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -393,6 +427,7 @@ export function HangingNameTag() {
     };
     let previousCursor: string | null = null;
     const onDocumentPointerMove = (event: PointerEvent) => {
+      if (!tagExistsRef.current) return;
       if (displayMode !== "visible") {
         swingRef.current.hover = false;
         if (previousCursor !== null) {
@@ -412,6 +447,7 @@ export function HangingNameTag() {
       }
     };
     const onDocumentPointerDown = (event: PointerEvent) => {
+      if (!tagExistsRef.current) return;
       if (displayMode === "hidden") {
         clickCount += 1;
         if (clickCount >= 3) beginReturn();
@@ -429,6 +465,8 @@ export function HangingNameTag() {
 
     return () => {
       stop();
+      refreshNameRef.current = null;
+      visibilityRef.current = null;
       document.removeEventListener("pointermove", onDocumentPointerMove, true);
       document.removeEventListener("pointerdown", onDocumentPointerDown, true);
       if (previousCursor !== null) document.documentElement.style.cursor = previousCursor;
