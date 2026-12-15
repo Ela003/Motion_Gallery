@@ -93,7 +93,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     localStorage.setItem("motion-reduced", String(reducedMotion));
     set({ reducedMotion });
   },
-  doubleTapThemeEnabled: localStorage.getItem("motion-double-tap-theme") !== "false",
+  doubleTapThemeEnabled: localStorage.getItem("motion-double-tap-theme") === "true",
   setDoubleTapThemeEnabled: (enabled) => {
     localStorage.setItem("motion-double-tap-theme", String(enabled));
     set({ doubleTapThemeEnabled: enabled });

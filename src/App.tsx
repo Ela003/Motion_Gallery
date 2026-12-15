@@ -301,7 +301,7 @@ function App() {
           <div aria-hidden="true" className="topbar-content-group topbar-marquee-copy" inert>{renderTopbarContents()}</div>
         </div></div>
       </header>
-      {createPortal(<Suspense fallback={<div aria-hidden="true" className="topbar-tag-loading" />}><div className="topbar-tag-slot"><HangingNameTag /></div></Suspense>, document.body)}
+      {createPortal(<Suspense fallback={<div aria-hidden="true" className="topbar-tag-loading" />}><div className="topbar-tag-slot"><HangingNameTag isDashboard={activeSection === "dashboard"} /></div></Suspense>, document.body)}
       {projectSearch && <div className="project-search-results">{filteredProjects.length ? filteredProjects.map((project) => <button key={project.id} onClick={() => { useStudioStore.getState().openProject(project.id); setProjectSearch(""); }} type="button">{project.name}<small>{new Date(project.updatedAt).toLocaleDateString()}</small></button>) : <span>No matching projects</span>}</div>}
 
       <Sidebar active={activeSection} instanceId="desktop" setActive={setActiveSection} collapsed={sidebarCollapsed} toggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)} />

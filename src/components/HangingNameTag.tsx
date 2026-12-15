@@ -47,7 +47,13 @@ function makeNameTexture(name: string) {
   const value = (name.trim() || "MOTION DESIGN").toUpperCase().slice(0, 22);
   context.font = `700 250px Georgia, serif`;
   context.fillStyle = "#21170f";
-  context.fillText(value, 256, 256, 440);
+  context.fillText(value, 256, 175, 440);
+  context.fillStyle = "#80694b";
+  context.fillRect(156, 258, 200, 3);
+  context.fillStyle = "#342719";
+  context.font = "700 34px Georgia, serif";
+  context.fillText("THREE CLICKS TO", 256, 315, 440);
+  context.fillText("HIDE THE ROPE", 256, 365, 440);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
@@ -93,16 +99,18 @@ function roundedTagShape(width: number, height: number, radius: number) {
   return shape;
 }
 
-export function HangingNameTag() {
+export function HangingNameTag({ isDashboard }: { isDashboard: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const tagName = useHangingTagStore((state) => state.name);
   const tagExists = useHangingTagStore((state) => state.exists);
   const tagNameRef = useRef(tagName);
   const tagExistsRef = useRef(tagExists);
   const refreshNameRef = useRef<((name: string) => void) | null>(null);
-  const visibilityRef = useRef<((visible: boolean) => void) | null>(null);
+  const visibilityRef = useRef<((exists: boolean, dashboardActive: boolean) => void) | null>(null);
   tagNameRef.current = tagName;
   tagExistsRef.current = tagExists;
+  const dashboardActiveRef = useRef(isDashboard);
+  dashboardActiveRef.current = isDashboard;
   const settingsRef = useRef(initialSettings);
   const swingRef = useRef({ angle: 0, velocity: 0, kick: 0, hover: false, dragging: false, pointerX: 0, lastDelta: 0, moved: false });
   const [settings, setSettings] = useState(initialSettings);
@@ -119,7 +127,7 @@ export function HangingNameTag() {
   }, []);
 
   useEffect(() => { refreshNameRef.current?.(tagName); }, [tagName]);
-  useEffect(() => { visibilityRef.current?.(tagExists); }, [tagExists]);
+  useEffect(() => { visibilityRef.current?.(tagExists, isDashboard); }, [tagExists, isDashboard]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -303,8 +311,27 @@ export function HangingNameTag() {
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     type DisplayMode = "visible" | "pulling" | "hidden" | "returning";
-    let displayMode: DisplayMode = tagExistsRef.current ? "visible" : "hidden";
+    let displayMode: DisplayMode = tagExistsRef.current && dashboardActiveRef.current ? "visible" : "hidden";
     let clickCount = 0;
+    let lastClickAt = 0;
+    let lastClickX = 0;
+    let lastClickY = 0;
+    const resetClickSequence = () => {
+      clickCount = 0;
+      lastClickAt = 0;
+    };
+    const registerClick = (event: PointerEvent, requireSameSpot: boolean) => {
+      const now = performance.now();
+      const withinTime = now - lastClickAt <= 800;
+      const clickTolerance = event.pointerType === "touch" ? 120 : 56;
+      const withinDistance = !requireSameSpot || Math.hypot(event.clientX - lastClickX, event.clientY - lastClickY) <= clickTolerance;
+      if (!withinTime || !withinDistance) clickCount = 0;
+      clickCount += 1;
+      lastClickAt = now;
+      lastClickX = event.clientX;
+      lastClickY = event.clientY;
+      return clickCount;
+    };
     let transitionStarted = 0;
     const transitionDuration = 1500;
     const sceneParts: THREE.Object3D[] = [topAnchor, pivot];
@@ -325,10 +352,11 @@ export function HangingNameTag() {
         ropeRatio = 1 - (1 - Math.pow(1 - progress, 3));
         if (progress >= 1) {
           displayMode = "hidden";
-          clickCount = 0;
+          resetClickSequence();
           sceneParts.forEach((part) => { part.visible = false; });
           renderer.render(scene, camera);
           running = false;
+          if (tagExistsRef.current && dashboardActiveRef.current) beginReturn();
           return;
         }
       } else if (displayMode === "returning") {
@@ -337,10 +365,11 @@ export function HangingNameTag() {
         ropeRatio = ease + Math.max(0, Math.sin(progress * Math.PI * 3)) * 0.035 * (1 - progress);
         if (progress >= 1) {
           displayMode = "visible";
-          clickCount = 0;
+          resetClickSequence();
           swingRef.current.angle = 0;
           swingRef.current.velocity = 0;
           swingRef.current.kick = 0;
+          if (!tagExistsRef.current || !dashboardActiveRef.current) beginPullUp();
         }
       }
       ropeGroup.scale.set(current.thickness / 0.07, current.length / baseLength * ropeRatio, current.thickness / 0.07);
@@ -386,21 +415,9 @@ export function HangingNameTag() {
       faceMaterial.needsUpdate = true;
       renderer.render(scene, camera);
     };
-    visibilityRef.current = (visible) => {
-      clickCount = 0;
-      sceneParts.forEach((part) => { part.visible = visible; });
-      if (visible) {
-        displayMode = "visible";
-        start();
-      } else {
-        displayMode = "hidden";
-        stop();
-        renderer.render(scene, camera);
-      }
-    };
     const beginPullUp = () => {
       if (displayMode !== "visible") return;
-      clickCount = 0;
+      resetClickSequence();
       displayMode = "pulling";
       transitionStarted = performance.now();
       swingRef.current.velocity = 0;
@@ -410,14 +427,28 @@ export function HangingNameTag() {
     const beginReturn = () => {
       if (displayMode !== "hidden") return;
       displayMode = "returning";
-      clickCount = 0;
+      resetClickSequence();
       transitionStarted = performance.now();
       sceneParts.forEach((part) => { part.visible = true; });
       start();
     };
-    sceneParts.forEach((part) => { part.visible = tagExistsRef.current; });
+    visibilityRef.current = (exists, dashboardActive) => {
+      resetClickSequence();
+      if (!exists) {
+        displayMode = "hidden";
+        sceneParts.forEach((part) => { part.visible = false; });
+        stop();
+        renderer.render(scene, camera);
+      } else if (dashboardActive && displayMode === "hidden") {
+        beginReturn();
+      } else if (!dashboardActive && displayMode === "visible") {
+        beginPullUp();
+      }
+    };
+    const shouldShow = tagExistsRef.current && dashboardActiveRef.current;
+    sceneParts.forEach((part) => { part.visible = shouldShow; });
     renderer.render(scene, camera);
-    if (tagExistsRef.current) start();
+    if (shouldShow) start();
     const hitTargets: THREE.Object3D[] = [ropeGroup, knot, connector, tagGroup];
     const hitTest = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -475,16 +506,24 @@ export function HangingNameTag() {
     const onDocumentPointerDown = (event: PointerEvent) => {
       if (!tagExistsRef.current) return;
       if (displayMode === "hidden") {
-        clickCount += 1;
-        if (clickCount >= 3) beginReturn();
+        if (!dashboardActiveRef.current) return;
+        if (registerClick(event, false) >= 3) beginReturn();
         return;
       }
-      if (displayMode !== "visible" || !hitTest(event)) return;
+      if (displayMode !== "visible") return;
+      const hitTag = hitTest(event);
+      const clickTolerance = event.pointerType === "touch" ? 120 : 56;
+      const continuingSequence = clickCount > 0
+        && performance.now() - lastClickAt <= 800
+        && Math.hypot(event.clientX - lastClickX, event.clientY - lastClickY) <= clickTolerance;
+      if (!hitTag && !continuingSequence) {
+        resetClickSequence();
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      clickCount += 1;
-      if (clickCount >= 3) beginPullUp();
+      if (registerClick(event, true) >= 3) beginPullUp();
     };
     document.addEventListener("pointermove", onDocumentPointerMove, true);
     document.addEventListener("pointerdown", onDocumentPointerDown, true);
@@ -524,14 +563,15 @@ export function HangingNameTag() {
 
   return <div className="hanging-tag-widget">
     <div className={`hanging-tag-scene ${webglFailed ? "hanging-tag-fallback" : ""}`} ref={hostRef}>
-      {webglFailed && <>
+      {webglFailed && isDashboard && tagExists && <>
         <span aria-hidden="true" className="hanging-fallback-rope" />
-        <button aria-label="ELA name tag" className="hanging-fallback-tag" type="button">ELA</button>
+        <button aria-label={`${tagName} name tag. Three clicks to hide the rope.`} className="hanging-fallback-tag" type="button"><span>{tagName}</span><small>Three clicks to hide the rope</small></button>
       </>}
     </div>
     <button aria-expanded={controlsOpen} aria-label="Hanging tag animation settings" className="hanging-settings-button" onClick={() => setControlsOpen((open) => !open)} type="button"><Settings2 size={15} /></button>
     {controlsOpen && <div className="hanging-controls" onPointerDown={(event) => event.stopPropagation()}>
       <div className="hanging-controls-heading"><strong>Tag motion</strong><span>ELA</span></div>
+      <p className="hint-text">On Dashboard, triple-tap or triple-click the badge to pull it up; repeat to bring it back.</p>
       <HangingRange label="Swing speed" setting="speed" min={0.4} max={1.8} step={0.1} value={settings.speed} suffix="×" onChange={setRange} />
       <HangingRange label="Swing angle" setting="angle" min={2} max={30} value={settings.angle} suffix="°" onChange={setRange} />
       <HangingRange label="Rope length" setting="length" min={0.95} max={2.8} step={0.05} value={settings.length} suffix=" m" onChange={setRange} />
