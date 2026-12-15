@@ -5,7 +5,7 @@ import {
 import { motionPresets, motionGroups, type MotionPreset } from "../data/motions";
 import { useStudioStore } from "../store/useStudioStore";
 import type { SectionId } from "../types";
-import { CinematicWords } from "./CinematicReveal";
+import { CenterRevealWords } from "./CenterReveal";
 
 interface DashboardProps {
   setSection: (section: SectionId) => void;
@@ -53,17 +53,12 @@ export function Dashboard({ setSection }: DashboardProps) {
       <section className="welcome-panel">
         <div className="welcome-copy">
           <p className="eyebrow">YOUR MOTION WORKSPACE</p>
-          <h1><CinematicWords text="Good ideas deserve" /> <span className="welcome-highlight"><CinematicWords text="great motion." /></span></h1>
+          <h1><CenterRevealWords text="Good ideas deserve" /> <span className="welcome-highlight"><CenterRevealWords text="great motion." /></span></h1>
           <p>Create, explore, and save animated designs. Projects stay on this device.</p>
           <div className="welcome-actions">
             <button className="button button-primary" disabled={creating} onClick={newProject} type="button"><Plus size={17} />{creating ? "Creating…" : "Create project"}</button>
             <button className="button button-secondary" onClick={() => setSection("library")} type="button">Explore animation library<ArrowUpRight size={16} /></button>
           </div>
-        </div>
-        <div className="welcome-art">
-          <div className="art-glow" /><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-          <div aria-hidden="true" className="welcome-art-orb" />
-          <div className="art-card"><Sparkles size={24} /><span>MOVE<br />WITH INTENT</span></div>
         </div>
         <div className="welcome-stats">
           <div><strong>{motionPresets.length}</strong><span>Motion presets</span></div>
@@ -123,7 +118,7 @@ export function ProjectsPage({ setSection }: ProjectsPageProps) {
   return (
     <section className="projects-page">
       <header className="page-heading">
-        <div><p className="eyebrow">LOCAL PROJECTS</p><h1><CinematicWords text="Project manager" /></h1><p>Your creations are saved privately in this browser.</p></div>
+        <div><p className="eyebrow">LOCAL PROJECTS</p><h1><CenterRevealWords text="Project manager" /></h1><p>Your creations are saved privately in this browser.</p></div>
         <button className="button button-primary" onClick={create} type="button"><Plus size={16} />New project</button>
       </header>
       <div className="project-toolbar"><label className="search-field"><Search size={16} /><input aria-label="Search projects" onChange={(event) => setQuery(event.target.value)} placeholder="Search projects" value={query} /></label><span>{filtered.length} projects</span></div>

@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { createPortal } from "react-dom";
 import { ImagePlus, Menu, Moon, Plus, RotateCcw, Search, Sun, Trash2 } from "lucide-react";
 import { motionKeyframes, type MotionPreset } from "./data/motions";
 import { Dashboard, ProjectsPage } from "./components/HomePages";
 import { MotionLibrary } from "./components/MotionLibrary";
 import { NavLetterLabel, navLetterAnimations, Sidebar } from "./components/Sidebar";
 import { StudioEditor } from "./components/StudioEditor";
-import { CinematicWipe, CinematicWords } from "./components/CinematicReveal";
+import { CenterReveal, CenterRevealWords } from "./components/CenterReveal";
 import { ScrollMotionProvider, useScrollMotion } from "./components/ScrollMotion";
 import { useStudioStore, type IntroSetting } from "./store/useStudioStore";
 import type { ElementKind, SectionId } from "./types";
@@ -20,6 +21,7 @@ const sectionTitles: Record<SectionId, string> = {
 
 const editorSections: SectionId[] = ["text", "image", "button", "background", "icons", "shapes", "threeD", "scroll", "transitions", "timeline"];
 const AmbientBackground = lazy(() => import("./components/AmbientBackground").then((module) => ({ default: module.AmbientBackground })));
+const HangingNameTag = lazy(() => import("./components/HangingNameTag").then((module) => ({ default: module.HangingNameTag })));
 const defaultIntroVideo = "/assets/motion-design-studio-brand-intro.mp4";
 const isSectionId = (value: unknown): value is SectionId => typeof value === "string" && Object.prototype.hasOwnProperty.call(sectionTitles, value);
 
@@ -64,7 +66,7 @@ function SettingsPage() {
   const background = project?.background;
   return (
     <section className="settings-page">
-      <header className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1><CinematicWords text="Global settings" /></h1><p>Set the look and motion preferences for this browser.</p></div></header>
+      <header className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1><CenterRevealWords text="Global settings" /></h1><p>Set the look and motion preferences for this browser.</p></div></header>
       <div className="settings-grid-page">
         <article className="settings-card intro-media-settings">
           <div className="settings-card-heading"><div><h2>Website intro media</h2><p>Shown full screen when the website opens. Videos play once, then open the dashboard.</p></div></div>
@@ -276,6 +278,7 @@ function App() {
           <div aria-hidden="true" className="topbar-content-group topbar-marquee-copy" inert>{renderTopbarContents()}</div>
         </div></div>
       </header>
+      {createPortal(<Suspense fallback={<div aria-hidden="true" className="topbar-tag-loading" />}><div className="topbar-tag-slot"><HangingNameTag /></div></Suspense>, document.body)}
       {projectSearch && <div className="project-search-results">{filteredProjects.length ? filteredProjects.map((project) => <button key={project.id} onClick={() => { useStudioStore.getState().openProject(project.id); setProjectSearch(""); }} type="button">{project.name}<small>{new Date(project.updatedAt).toLocaleDateString()}</small></button>) : <span>No matching projects</span>}</div>}
 
       <Sidebar active={activeSection} instanceId="desktop" setActive={setActiveSection} collapsed={sidebarCollapsed} toggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)} />
@@ -301,7 +304,7 @@ function App() {
           </button>
         ))}
       </nav>
-      <CinematicWipe pageKey={activeSection} reducedMotion={reducedMotion} />
+      <CenterReveal reducedMotion={reducedMotion} />
     </div></ScrollMotionProvider>
   );
 }

@@ -7,7 +7,7 @@ import { useStudioStore } from "../store/useStudioStore";
 import type { ElementKind, SectionId, StudioElement } from "../types";
 import { ElementCanvas } from "./ElementCanvas";
 import { Timeline } from "./Timeline";
-import { CinematicWords } from "./CinematicReveal";
+import { CenterRevealWords } from "./CenterReveal";
 
 const ThreePreview = lazy(() => import("./ThreePreview").then((module) => ({ default: module.ThreePreview })));
 
@@ -134,7 +134,7 @@ export function StudioEditor({ section }: StudioEditorProps) {
   return (
     <div className="editor-page">
       <header className="page-heading editor-heading">
-        <div><p className="eyebrow">{projectData.name}</p><h1><CinematicWords text={config.title} /></h1><p>{config.subtitle}</p></div>
+        <div><p className="eyebrow">{projectData.name}</p><h1><CenterRevealWords text={config.title} /></h1><p>{config.subtitle}</p></div>
         <div className="editor-heading-actions">
           {section === "image" && (
             <label className="button button-secondary file-button">
